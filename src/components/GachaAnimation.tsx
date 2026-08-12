@@ -13,8 +13,12 @@ interface Props {
   onSkip: () => void;
 }
 
-const STAGES = ["blackout", "circle", "card", "reveal", "info"] as const;
+const STAGES = ["blackout", "circle", "silhouette", "card", "reveal", "info"] as const;
 type GachaStage = (typeof STAGES)[number];
+
+const SEEN_SUMMON_KEY = "hgw:seenSummon";
+// 첫 2단계(blackout/circle)까지는 스테이지 인덱스가 이 값 미만이다.
+const FORCED_STAGE_COUNT = 2;
 
 export default function GachaAnimation({ servant: rawServant, isExtraInvasion, onComplete, onSkip }: Props) {
   const { t } = useTranslation();
@@ -22,6 +26,19 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
   const servant = resolve(rawServant);
   const [stage, setStage] = useState<GachaStage>("blackout");
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // 최초 1회만 앞 2단계를 강제 감상시킨다 (frontend.md §3 "1회차는 강제, 이후 탭으로 스킵").
+  const [isFirstRun] = useState(
+    () => typeof window !== "undefined" && window.localStorage.getItem(SEEN_SUMMON_KEY) !== "1",
+  );
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(SEEN_SUMMON_KEY, "1");
+    }
+  }, []);
+
+  const stageIdx = STAGES.indexOf(stage);
+  const canInteract = !isFirstRun || stageIdx >= FORCED_STAGE_COUNT;
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
@@ -42,9 +59,10 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
   useEffect(() => {
     timersRef.current = [
       setTimeout(() => setStage("circle"), 800),
-      setTimeout(() => setStage("card"), 2500),
-      setTimeout(() => setStage("reveal"), 4000),
-      setTimeout(() => setStage("info"), 5500),
+      setTimeout(() => setStage("silhouette"), 2500),
+      setTimeout(() => setStage("card"), 3700),
+      setTimeout(() => setStage("reveal"), 5200),
+      setTimeout(() => setStage("info"), 6700),
     ];
     return clearTimers;
   }, [clearTimers]);
@@ -63,26 +81,30 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center cursor-pointer"
-      onClick={advance}
+      onClick={canInteract ? advance : undefined}
     >
       {/* Blackout */}
       <motion.div
-        className="absolute inset-0 bg-black"
+        className="absolute inset-0"
+        style={{ background: "var(--color-bg)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: stage === "blackout" ? 1 : 0.85 }}
         transition={{ duration: 0.5 }}
       />
 
-      {/* Skip */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onSkip(); }}
-        className="absolute top-6 right-6 z-50 text-gray-500 hover:text-gray-300 text-sm px-3 py-1 border border-gray-700 rounded cursor-pointer"
-      >
-        {t("gacha.skip")}
-      </button>
+      {/* Skip — 최초 1회차는 앞 2단계 동안 숨김, 이후 항상 노출 */}
+      {canInteract && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onSkip(); }}
+          className="absolute top-6 right-6 z-50 text-sm px-3 py-1 rounded cursor-pointer transition-colors"
+          style={{ color: "var(--color-ink-dim)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--color-line)" }}
+        >
+          {t("gacha.skip")}
+        </button>
+      )}
 
       {/* Extra invasion flash */}
-      {isExtraInvasion && (stage === "circle" || stage === "card") && (
+      {isExtraInvasion && (stage === "circle" || stage === "silhouette" || stage === "card") && (
         <motion.div
           className="absolute inset-0 z-20 pointer-events-none"
           initial={{ opacity: 0 }}
@@ -96,7 +118,7 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
       {isExtraInvasion && stage === "circle" && (
         <motion.p
           className="absolute top-1/4 z-30 text-sm font-bold tracking-[0.3em] uppercase pointer-events-none"
-          style={{ color: "#9333ea", fontFamily: "var(--font-serif)" }}
+          style={{ color: "#9333ea", fontFamily: "var(--font-body)" }}
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 1, 0.5, 1, 0] }}
           transition={{ duration: 2.5, delay: 0.3 }}
@@ -107,7 +129,42 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
 
       {/* Magic circle */}
       <AnimatePresence>
-        {(stage === "circle" || stage === "card") && <MagicCircle corrupted={isExtraInvasion} />}
+        {(stage === "circle" || stage === "silhouette" || stage === "card") && (
+          <MagicCircle corrupted={isExtraInvasion} />
+        )}
+      </AnimatePresence>
+
+      {/* Silhouette — 역광 실루엣, 디테일 미노출 (frontend.md §3 ③) */}
+      <AnimatePresence>
+        {stage === "silhouette" && (
+          <motion.div
+            className="relative z-10 flex items-center justify-center"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="relative w-56 h-72 md:w-64 md:h-80 flex items-center justify-center">
+              <div
+                className="absolute inset-0 rounded-full"
+                style={{
+                  filter: "blur(28px)",
+                  background: isExtraInvasion
+                    ? "radial-gradient(circle, rgba(147,51,234,0.55) 0%, transparent 70%)"
+                    : "radial-gradient(circle, rgba(201,169,97,0.55) 0%, transparent 70%)",
+                }}
+              />
+              {servant.imageUrl && (
+                <img
+                  src={servant.imageUrl}
+                  alt=""
+                  className="relative h-full object-contain"
+                  style={{ filter: "brightness(0)", opacity: 0.94 }}
+                />
+              )}
+            </div>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Card */}
@@ -125,14 +182,14 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
                 <div
                   className="card-front flex items-center justify-center"
                   style={{
-                    background: `linear-gradient(135deg, #1a1a2e, #16213e)`,
+                    background: `linear-gradient(135deg, var(--color-surface), var(--color-bg))`,
                     border: `2px solid ${classColor}`,
                     boxShadow: `0 0 30px ${classColor}40`,
                   }}
                 >
                   <div className="text-center">
                     <img src="/7999.png" alt="Holy Grail" className="w-24 h-24 mx-auto mb-4 animate-pulse-glow object-contain" />
-                    <div className="text-sm tracking-[0.3em] uppercase" style={{ color: classColor, fontFamily: "var(--font-serif)" }}>
+                    <div className="text-sm tracking-[0.3em] uppercase" style={{ color: classColor, fontFamily: "var(--font-body)" }}>
                       {t("gacha.servant")}
                     </div>
                   </div>
@@ -142,7 +199,7 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
                 <div
                   className="card-back flex flex-col items-center justify-center p-6 overflow-hidden"
                   style={{
-                    background: `linear-gradient(180deg, ${classColor}22, #0a0a1a 60%)`,
+                    background: `linear-gradient(180deg, ${classColor}22, var(--color-bg) 60%)`,
                     border: `2px solid ${classColor}`,
                     boxShadow: `0 0 40px ${classColor}40`,
                   }}

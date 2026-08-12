@@ -1,0 +1,268 @@
+/* ══════════════════════════════════════════════════════════════
+   MapViewport (T12) — day/night palette + structural styles.
+   Scoped entirely under .map-viewport-root so it never leaks into
+   any other UI. Two palettes via CSS custom properties, crossfaded
+   by transitioning the standard fill/stroke/opacity properties that
+   *consume* those variables (custom properties themselves cannot be
+   transitioned portably — but properties that reference them can).
+   ══════════════════════════════════════════════════════════════ */
+
+.map-viewport-root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 1400;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--map-canvas-bg);
+  transition: background-color 1.2s ease;
+}
+
+.map-viewport-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map-viewport-svg:active {
+  cursor: grabbing;
+}
+
+/* ─── Day palette ───────────────────────────────────────────────
+   "Dim daylight over a dark city" — muted, desaturated parchment
+   greens/golds. Never bright/saturated; keeps the dark UI mood. */
+.map-viewport-root.map-day {
+  --map-canvas-bg: #14170f;
+  --map-land-miyama: #333b28;
+  --map-land-shinto: #3a3524;
+  --map-land-river: #4a3f22;
+  --map-district-stroke: #6b6550;
+  --map-district-stroke-selected: var(--color-gold);
+  --map-river-fill: #23415a;
+  --map-river-glow: transparent;
+  --map-node-dot: #8a744a;
+  --map-node-dot-landmark: #c9a961;
+  --map-node-light-opacity: 0.12;
+  --map-leyline-outer: rgba(139, 110, 199, 0.32);
+  --map-leyline-inner: rgba(201, 169, 97, 0.4);
+  --map-label-fill: var(--color-ink-dim);
+  --map-label-halo: rgba(10, 10, 15, 0.55);
+}
+
+/* ─── Night palette ─────────────────────────────────────────────
+   Deep blue-black land, gold pinprick lights, crimson accents on
+   chokepoints. River reads as faintly luminous steel blue. */
+.map-viewport-root.map-night {
+  --map-canvas-bg: #05060b;
+  --map-land-miyama: #0e1119;
+  --map-land-shinto: #10101c;
+  --map-land-river: #171a26;
+  --map-district-stroke: #2a2a35;
+  --map-district-stroke-selected: var(--color-gold);
+  --map-river-fill: #1c3654;
+  --map-river-glow: rgba(74, 158, 255, 0.32);
+  --map-node-dot: #b6934f;
+  --map-node-dot-landmark: var(--color-gold);
+  --map-node-light-opacity: 0.9;
+  --map-leyline-outer: rgba(139, 110, 199, 0.55);
+  --map-leyline-inner: rgba(201, 169, 97, 0.7);
+  --map-label-fill: var(--color-ink-dim);
+  --map-label-halo: rgba(0, 0, 0, 0.75);
+}
+
+/* ─── River ─── */
+.map-river {
+  fill: var(--map-river-fill);
+  stroke: none;
+  filter: drop-shadow(0 0 8px var(--map-river-glow));
+  transition: fill 1.2s ease, filter 1.2s ease;
+}
+
+/* ─── Districts ─── */
+.map-district {
+  stroke: var(--map-district-stroke);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: fill 1.2s ease, stroke 1.2s ease, stroke-width 0.2s ease;
+}
+
+.map-district--miyama {
+  fill: var(--map-land-miyama);
+}
+
+.map-district--shinto {
+  fill: var(--map-land-shinto);
+}
+
+.map-district--river {
+  fill: var(--map-land-river);
+}
+
+.map-viewport-root.map-night .map-district--river {
+  stroke: rgba(139, 26, 26, 0.45);
+}
+
+.map-district:hover {
+  stroke: var(--color-gold-dim);
+}
+
+.map-district--selected {
+  stroke: var(--map-district-stroke-selected) !important;
+  stroke-width: 3.5;
+}
+
+.map-district-label {
+  fill: var(--map-label-fill);
+  font-family: var(--font-body);
+  font-size: 20px;
+  paint-order: stroke;
+  stroke: var(--map-label-halo);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: fill 1.2s ease;
+}
+
+/* ─── Nodes ─── */
+.map-node--tappable {
+  cursor: pointer;
+}
+
+.map-node-dot {
+  fill: var(--map-node-dot);
+  stroke: rgba(0, 0, 0, 0.4);
+  stroke-width: 1;
+  transition: fill 1.2s ease, opacity 1.2s ease;
+}
+
+.map-node--landmark .map-node-dot {
+  fill: var(--map-node-dot-landmark);
+}
+
+.map-node--slot .map-node-dot {
+  fill: none;
+  stroke: var(--map-node-dot);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.map-node-light {
+  fill: var(--color-gold);
+  opacity: var(--map-node-light-opacity);
+  filter: drop-shadow(0 0 3px var(--color-gold));
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.map-node-leyline-ring {
+  fill: none;
+  stroke: var(--map-leyline-outer);
+  stroke-width: 2;
+  pointer-events: none;
+  transition: stroke 1.2s ease;
+}
+
+.map-node-label {
+  fill: var(--map-label-fill);
+  font-family: var(--font-body);
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--map-label-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: fill 1.2s ease;
+}
+
+/* Persistent pulse — movement-target UX for selectableNodes. */
+.map-node-pulse-ring {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.5;
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-node-pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes map-node-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* One-shot gold ring on tap/select. */
+.map-node-tap-ring {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-node-tap 0.65s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes map-node-tap {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ─── Markers ─── */
+.map-marker-player-servant {
+  fill: var(--color-gold);
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.map-marker-player-master {
+  fill: var(--color-gold-dim);
+  stroke: var(--color-gold);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.map-marker-enemy-shape {
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.map-marker-enemy--solid .map-marker-enemy-shape {
+  fill: var(--color-crimson);
+  stroke: #d24f4f;
+}
+
+.map-marker-enemy--ghost .map-marker-enemy-shape {
+  fill: rgba(139, 26, 26, 0.12);
+  stroke: var(--color-crimson);
+  stroke-dasharray: 3 2;
+}
+
+.map-marker-enemy-ghost-mark {
+  fill: var(--color-crimson);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}

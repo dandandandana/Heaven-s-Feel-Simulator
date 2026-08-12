@@ -49,12 +49,12 @@ export default function CatalystModal({ onSelect, onClose }: Props) {
         exit={{ scale: 0.9, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
         className="relative z-10 w-full max-w-lg max-h-[80vh] flex flex-col rounded-xl overflow-hidden"
-        style={{ background: "#0d0d24", border: "1px solid #ffd70044" }}
+        style={{ background: "var(--color-surface)", border: "1px solid rgba(201, 169, 97, 0.27)" }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-white/10">
+        <div className="p-4" style={{ borderBottom: "1px solid var(--color-line)" }}>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-gold" style={{ fontFamily: "var(--font-serif)" }}>
+            <h2 className="text-lg font-bold text-gold" style={{ fontFamily: "var(--font-body)" }}>
               {t("catalyst.title")}
             </h2>
             <button

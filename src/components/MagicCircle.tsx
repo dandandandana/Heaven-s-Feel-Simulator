@@ -5,11 +5,12 @@ interface Props {
 }
 
 export default function MagicCircle({ corrupted }: Props) {
-  const circleColor = corrupted ? "#9333ea" : "#4a9eff";
-  const starColor = corrupted ? "#ff4a4a" : "#ff4a4a";
+  // 신규 토큰(gold #c9a961) 사용 — Extra 난입 시에만 기존 보라/적색 부식 배색 유지
+  const circleColor = corrupted ? "#9333ea" : "#c9a961";
+  const starColor = corrupted ? "#ff4a4a" : "#8b1a1a";
   const glowColor = corrupted
     ? "radial-gradient(circle, rgba(147,51,234,0.5) 0%, transparent 70%)"
-    : "radial-gradient(circle, rgba(74,158,255,0.4) 0%, transparent 70%)";
+    : "radial-gradient(circle, rgba(201,169,97,0.4) 0%, transparent 70%)";
 
   return (
     <motion.div

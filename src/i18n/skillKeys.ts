@@ -1,4 +1,4 @@
-import type { SkillPrefixes } from "../engine/types";
+import type { SkillPrefixes } from "../core/systems/classSkillFx";
 
 export const SKILL_PREFIXES: Record<string, SkillPrefixes> = {
   ko: {

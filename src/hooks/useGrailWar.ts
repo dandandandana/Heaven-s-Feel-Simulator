@@ -2,7 +2,10 @@ import { useState, useCallback } from "react";
 import type { Servant, ServantClass } from "../data/types";
 import { BASIC_CLASSES } from "../data/types";
 import { useServantData } from "../contexts/ServantDataContext";
-import { EXTRA_INVASION_CHANCE, EXTRA_INVASION_PLAYER_WEIGHT } from "../simulation/config";
+
+// 소환 단계 상수 (T10b: 구 engine/config.ts 삭제에 따라 이관 — 값은 그대로).
+const EXTRA_INVASION_CHANCE = 0.15;
+const EXTRA_INVASION_PLAYER_WEIGHT = 2;
 
 const EXTRA_CLASSES: ServantClass[] = ["Ruler", "Avenger", "MoonCancer", "AlterEgo", "Foreigner"];
 
@@ -81,59 +84,29 @@ function summonGrailWar(servantPool: Servant[], catalyst?: Servant): GrailWarRes
   return { participants: newParticipants, playerServant, hasExtraInvasion: invaded, extraServant, summonType: "random", catalyst: null };
 }
 
-export type GamePhase = "start" | "gacha" | "dashboard" | "simulation" | "rankings" | "trpg";
+/** 앱 셸 흐름. game = 신규 코어(src/core) 위에서 도는 본편 (구 "trpg"). */
+export type GamePhase = "start" | "gacha" | "game";
+
+const DEFAULT_FATE_SETTING = 3;
 
 export function useGrailWar() {
   const { servants } = useServantData();
   const [phase, setPhase] = useState<GamePhase>("start");
   const [war, setWar] = useState<GrailWarResult | null>(null);
-  const [pendingTRPG, setPendingTRPG] = useState(false);
+  // 운명점 사전 설정 (SummonScreen 스테퍼, 0~5, 기본 3). 소환 시점에 확정되어
+  // TRPG 핸드오프까지 그대로 들고 간다 — 플랜 §7 SummonScreen / §9 T14 스펙.
+  const [fateSetting, setFateSetting] = useState(DEFAULT_FATE_SETTING);
 
   const startWar = useCallback((catalyst?: Servant) => {
     const result = summonGrailWar(servants, catalyst);
     setWar(result);
-    setPendingTRPG(false);
     setPhase("gacha");
   }, [servants]);
-
-  const designatedSummon = useCallback((playerServant: Servant, enemies: Servant[]) => {
-    const participants = [playerServant, ...enemies];
-    setWar({
-      participants,
-      playerServant,
-      hasExtraInvasion: false,
-      extraServant: null,
-      summonType: "catalyst",
-      catalyst: playerServant,
-    });
-    setPendingTRPG(false);
-    setPhase("gacha");
-  }, []);
-
-  const startWarForTRPG = useCallback(() => {
-    const result = summonGrailWar(servants);
-    setWar(result);
-    setPendingTRPG(true);
-    setPhase("gacha");
-  }, [servants]);
-
-  const skipToBoard = useCallback(() => {
-    if (pendingTRPG) {
-      setPendingTRPG(false);
-      setPhase("trpg");
-    } else {
-      setPhase("dashboard");
-    }
-  }, [pendingTRPG]);
 
   const gachaComplete = useCallback(() => {
-    if (pendingTRPG) {
-      setPendingTRPG(false);
-      setPhase("trpg");
-    } else {
-      setPhase("dashboard");
-    }
-  }, [pendingTRPG]);
+    // fateSetting 은 GameScreen → useGame(createNewGame) 으로 그대로 전달된다 (T10b).
+    setPhase("game");
+  }, []);
 
   const reroll = useCallback(() => {
     const result = summonGrailWar(servants);
@@ -141,30 +114,10 @@ export function useGrailWar() {
     setPhase("gacha");
   }, [servants]);
 
-  const startSimulation = useCallback(() => {
-    setPhase("simulation");
-  }, []);
-
-  const startTRPG = useCallback(() => {
-    setPhase("trpg");
-  }, []);
-
-  const backToDashboard = useCallback(() => {
-    setPhase("dashboard");
-  }, []);
-
   const goHome = useCallback(() => {
     setWar(null);
     setPhase("start");
   }, []);
 
-  const goToRankings = useCallback(() => {
-    setPhase("rankings");
-  }, []);
-
-  const backFromRankings = useCallback(() => {
-    setPhase("start");
-  }, []);
-
-  return { phase, war, startWar, designatedSummon, startWarForTRPG, gachaComplete, skipToBoard, reroll, goHome, startSimulation, startTRPG, backToDashboard, goToRankings, backFromRankings };
+  return { phase, war, startWar, gachaComplete, reroll, goHome, fateSetting, setFateSetting };
 }

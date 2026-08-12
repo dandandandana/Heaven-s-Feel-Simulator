@@ -1,10 +1,4 @@
 {
-  "title": "Manual Battle Mode",
-  "header": {
-    "day": "Night {{day}}",
-    "seals": "Command Seals: {{count}}",
-    "position": "Position: {{tile}}"
-  },
   "intent": {
     "title": "Choose Action",
     "hunt": "Hunt",
@@ -14,182 +8,379 @@
     "hide": "Hide",
     "hideDesc": "Stay hidden and avoid detection"
   },
-  "movement": {
-    "title": "Choose Movement",
-    "current": "Current Location",
-    "stay": "Stay",
-    "ridingBonus": "Riding Bonus: 2-tile movement",
-    "mapSelect": "Select a tile on the map to move"
-  },
-  "encounter": {
-    "title": "Encounter!",
-    "ambushTitle": "Ambush!",
-    "ambushMessage": "Ambushed a hiding {{class}} Servant!",
-    "message": "Encountered a {{class}} Servant!",
-    "fight": "Fight",
-    "escape": "Escape",
-    "escapeChance": "Escape chance: {{chance}}%",
-    "winRate": "Win rate: {{rate}}%",
-    "sealEscape": "Use Command Seal (Guaranteed Escape)",
-    "sealBoost": "Use Command Seal (Combat +30%)",
-    "sealNP": "Use Command Seal (NP Full Power)",
-    "noEscape": "Day 7+ — Escape is impossible!",
-    "escapePenalty": "{{name}}: Stats -{{penalty}} from escape"
-  },
   "combat": {
-    "title": "Combat Result",
-    "victory": "{{name}} wins!",
-    "defeat": "Defeat...",
-    "draw": "Draw — Both survive",
-    "winRate": "Win rate: {{rate}}%"
-  },
-  "survivors": {
-    "title": "Survivors",
-    "unknown": "???",
-    "classRevealed": "{{class}} (???)",
-    "alive": "Alive",
-    "dead": "Eliminated",
-    "you": "You"
-  },
-  "commandSeal": {
-    "title": "Command Seals",
-    "remaining": "{{count}} remaining",
-    "boost": "Combat Boost (+30%)",
-    "escape": "Forced Escape (100%)",
-    "npFullPower": "NP Full Power (NP bonus 2x)",
-    "madControl": "Mad Enhancement Control"
-  },
-  "defeatEscape": {
-    "title": "Imminent Defeat!",
-    "message": "You are about to lose. Will you attempt to escape?",
-    "tryEscape": "Escape ({{chance}}%) — Stat Penalty",
-    "sealEscape": "Use Command Seal (Guaranteed Escape) — Stat Penalty",
-    "refusedMessage": "{{name}} refuses to retreat and keeps fighting! (Master Trust: Low)"
-  },
-  "playerEscaped": {
-    "title": "Escape Successful!",
-    "message": "You successfully escaped!",
-    "sealMessage": "Used a Command Seal to successfully escape!"
-  },
-  "forcedBridge": {
-    "title": "Forced Assembly!",
-    "message": "From Day 7 onwards, all Servants are forcibly summoned to Fuyuki Bridge. Escape is impossible.",
-    "gather": "The Holy Grail's power concentrates on Fuyuki Bridge... All Heroic Spirits are summoned to the final battlefield."
-  },
-  "action": {
-    "indicator": "Action {{current}}/{{max}}"
-  },
-  "enemyEscaped": {
-    "title": "Enemy Escaped!",
-    "message": "{{name}} has escaped!",
-    "sealMessage": "{{name}} used a Command Seal to successfully escape!"
-  },
-  "counterSeal": {
-    "title": "Enemy Master's Command Seal!",
-    "message": "The enemy Master is about to use a Command Seal... Will you counter with yours?",
-    "decline": "Do not use",
-    "enemySeals": "Enemy Seals"
+    "dice": {
+      "outcome": {
+        "critSuccess": "대성공",
+        "success": "성공",
+        "failure": "실패",
+        "critFailure": "대실패"
+      },
+      "hiddenMod": "+ ?",
+      "total": "합계",
+      "vsDc": "DC {{dc}}",
+      "marginLabel": "여유차",
+      "overwhelm": "압도",
+      "opposedMine": "나",
+      "opposedEnemy": "상대",
+      "confirm": "확정",
+      "reroll": "운명점 ─ 재굴림 ({{used}}/{{max}})"
+    },
+    "distance": {
+      "unknownEnemy": "???",
+      "tick": {
+        "0": "접적",
+        "1": "근접",
+        "2": "중거리",
+        "3": "원거리",
+        "4": "이탈권"
+      },
+      "pendingMove": {
+        "advance": "접근 시도 중",
+        "hold": "유지 중",
+        "retreat": "후퇴 시도 중"
+      }
+    },
+    "status": {
+      "curse": {
+        "name": "저주",
+        "desc": "전 판정 −1, 매 턴 도트 피해."
+      },
+      "fear": {
+        "name": "공포",
+        "desc": "공격 판정 −2. 2스택이면 접근 자체가 불가."
+      },
+      "stun": {
+        "name": "스턴",
+        "desc": "이번 턴 행동 불가."
+      },
+      "skillSeal": {
+        "name": "스킬봉쇄",
+        "desc": "스킬을 사용할 수 없다."
+      },
+      "npSeal": {
+        "name": "보구봉쇄",
+        "desc": "보구를 개방할 수 없다 — 약자의 생명줄."
+      },
+      "bleed": {
+        "name": "출혈",
+        "desc": "매 턴 도트 피해."
+      },
+      "daze": {
+        "name": "현혹",
+        "desc": "방어 판정 −3."
+      }
+    },
+    "npGauge": {
+      "label": "NP 게이지",
+      "masked": "???"
+    },
+    "command": {
+      "title": {
+        "attack": "공격",
+        "evade": "회피",
+        "stance": "스탠스",
+        "decision": "결단"
+      },
+      "move": {
+        "advance": "접근",
+        "hold": "유지",
+        "retreat": "후퇴"
+      },
+      "stance": {
+        "offense": "공세",
+        "harass": "견제",
+        "observe": "관측"
+      },
+      "decision": {
+        "npUnveil": "보구 개방",
+        "disengage": "이탈",
+        "sealEscape": "영주 탈출",
+        "propose": "제안"
+      },
+      "reason": {
+        "observing": "관측 태세 중에는 공격할 수 없다",
+        "rangeBlocked": "이 거리에서는 공격이 불가능하다",
+        "npNotFull": "보구 게이지가 가득 차지 않았다",
+        "noSeals": "영주가 남아있지 않다",
+        "proposeDisabled": "지금은 제안할 수 없다"
+      }
+    },
+    "npResponse": {
+      "title": "보구 개방! 대응을 선택하라",
+      "choice": {
+        "evade": "회피",
+        "guard": "방어",
+        "sealEscape": "영주 탈출",
+        "disengage": "이탈",
+        "counterNp": "맞보구"
+      },
+      "reason": {
+        "trueNameUnknown": "진명 미특정",
+        "noSeals": "영주가 남아있지 않다",
+        "npNotFull": "보구 게이지가 가득 차지 않았다"
+      }
+    },
+    "cinematic": {
+      "rank": "랭크 {{rank}}",
+      "skipHint": "탭하여 넘기기"
+    },
+    "screen": {
+      "noCombat": "전투가 진행 중이 아닙니다.",
+      "unknownServant": "???",
+      "waiting": "상대의 행동을 기다리는 중...",
+      "close": "전투 종료",
+      "advance": "계속"
+    },
+    "reject": {
+      "noCombat": "전투 중이 아니다",
+      "ended": "전투는 이미 끝났다",
+      "observeStance": "관측 태세 중에는 공격할 수 없다",
+      "rangeBlocked": "이 간합에서는 닿지 않는다",
+      "skillSeal": "스킬이 봉쇄되어 있다",
+      "npPending": "이미 보구 개방을 선언했다",
+      "npSeal": "보구가 봉쇄되어 있다",
+      "npGauge": "보구 게이지가 가득 차지 않았다",
+      "proposeDisabled": "지금은 제안할 수 없다",
+      "alreadyTruce": "이미 불가침이 성립했다",
+      "noSeal": "영주가 남아있지 않다"
+    }
   },
   "map": {
-    "title": "Fuyuki City Map"
-  },
-  "area": {
-    "leyline": "Ley Line — Caster Territory Creation bonus",
-    "stealth": "Stealth Bonus — Detection -10%",
-    "encounter": "High encounter zone",
-    "neutral": "Neutral zone — Reduced combat chance",
-    "exposed": "Open area — Stealth penalty, Archer +5%"
+    "title": "Fuyuki City Map",
+    "district": {
+      "ryuudou": "류도지",
+      "miyama-res": "미야마 주택가",
+      "school-hill": "학교 언덕",
+      "einzbern-forest": "아인츠베른 숲",
+      "fuyuki-bridge": "후유키 대교",
+      "south-bridge": "신후유키교",
+      "harbor": "항만",
+      "shinto-dt": "신도 중심가",
+      "station": "역전",
+      "church-hill": "교회 언덕",
+      "riverside-park": "강변공원"
+    },
+    "node": {
+      "ryuudou:mountain-gate": "산문",
+      "ryuudou:stone-steps": "돌계단",
+      "ryuudou:main-hall": "본당",
+      "ryuudou:back-shrine": "안쪽 사당",
+      "miyama-res:emiya-house": "에미야 저택",
+      "miyama-res:crossroads": "교차로",
+      "miyama-res:matou-manor": "마토 저택",
+      "miyama-res:tohsaka-manor": "토오사카 저택",
+      "miyama-res:backwoods": "뒷숲",
+      "school-hill:front-gate": "정문",
+      "school-hill:courtyard": "안뜰",
+      "school-hill:main-building": "본관",
+      "school-hill:boiler-room": "보일러실",
+      "school-hill:back-hill": "뒷산",
+      "einzbern-forest:trailhead": "숲 입구",
+      "einzbern-forest:old-road": "옛길",
+      "einzbern-forest:deep": "숲속 깊은 곳",
+      "einzbern-forest:ruined-castle": "폐성",
+      "einzbern-forest:abandoned-mill": "폐제분소",
+      "einzbern-forest:hollow": "움푹한 골짜기",
+      "fuyuki-bridge:west-approach": "서쪽 진입로",
+      "fuyuki-bridge:mid-span": "다리 중앙",
+      "fuyuki-bridge:east-approach": "동쪽 진입로",
+      "south-bridge:west-ramp": "서쪽 램프",
+      "south-bridge:mid-span": "다리 중앙",
+      "south-bridge:east-ramp": "동쪽 램프",
+      "harbor:customs-office": "세관",
+      "harbor:container-yard": "컨테이너 야드",
+      "harbor:warehouse": "창고",
+      "harbor:pier": "부두",
+      "harbor:dry-dock": "건선거",
+      "harbor:sunken-quay": "침몰한 선착장",
+      "shinto-dt:riverside-road": "강변로",
+      "shinto-dt:central-ave": "중앙대로",
+      "shinto-dt:high-rise": "고층빌딩",
+      "shinto-dt:department-store": "백화점",
+      "shinto-dt:back-alley": "뒷골목",
+      "station:west-plaza": "서쪽 광장",
+      "station:station-front": "역전 광장",
+      "station:concourse": "콩코스",
+      "station:north-road": "북쪽 도로",
+      "station:underpass": "지하도",
+      "station:east-avenue": "동쪽 대로",
+      "church-hill:hill-road": "언덕길",
+      "church-hill:church": "교회",
+      "church-hill:graveyard": "묘지",
+      "church-hill:catacombs": "지하묘지",
+      "riverside-park:north-walk": "북쪽 산책로",
+      "riverside-park:open-lawn": "개활 잔디밭",
+      "riverside-park:east-path": "동쪽 오솔길",
+      "riverside-park:ghost-house": "폐저택",
+      "riverside-park:water-gate": "수문"
+    }
   },
   "log": {
-    "encounter": "{{class}} encountered {{enemyClass}} at {{tile}}",
-    "ambush": "{{name}}'s ambush! Emerged from the shadows",
-    "ambushDetection": "Detected {{name}} while they were hiding!",
-    "antiMagic": "{{name}}'s Magic Resistance blocked the magic attack",
-    "specialAttack": "True Name Release — {{np}}! Special attack against {{target}}!",
-    "commandSeal": "Master used a Command Seal! ({{type}})",
-    "commandSealWithClass": "{{class}}'s Master used a Command Seal! ({{type}})",
-    "quietNight": "Night {{day}} — A quiet night passes",
-    "draw": "{{a}} vs {{b}} — The battle is inconclusive",
-    "victory": "{{winner}} defeated {{loser}}",
-    "escapeSuccess": "{{name}} successfully escaped",
-    "escapeFail": "{{name}} failed to escape!",
-    "sealEscape": "{{name}} used a Command Seal to escape!",
-    "escapeRecovery": "{{name}} has recovered! (Escape penalty cleared)",
-    "npDeploy": "{{name}}'s '{{np}}' Noble Phantasm deployed!",
-    "noEscape": "Day 7+ — Escape is impossible!",
-    "playerDetected": "Detected by {{seeker}} while hiding!",
-    "detected": "{{hider}} was detected by {{seeker}}!",
-    "madDisobey": "{{name}}'s Mad Enhancement activates! Acts as {{overriddenIntent}} instead of {{originalIntent}}",
-    "madDisobeyClass": "{{class}}'s Mad Enhancement activates! Acts as {{overriddenIntent}} instead of {{originalIntent}}",
-    "aiCombatSameTile": "{{classA}} and {{classB}} are fighting at {{tile}}!",
-    "aiCombatAdjacent": "Sounds of battle nearby... ({{classA}} vs {{classB}})",
-    "aiCombatDistant": "Magical disturbance detected in the distance...",
-    "elimination": "{{name}} has been eliminated",
-    "independentAction": "{{name}} persists through Independent Action for {{days}} days",
-    "gameOver": "Holy Grail War concluded — {{winner}} is victorious",
-    "affectionChange": "{{name}}'s affection changed by {{delta}}",
-    "commandRefusal": "{{name}} refused the order! ({{ordered}} → {{actual}})",
-    "manaSupply": "Mana Supply — {{name}}: {{result}} ({{narration}})",
-    "allianceFormed": "{{nameA}} and {{nameB}} formed an alliance",
-    "betrayal": "{{betrayer}} betrayed {{victim}}!",
-    "nightStatus": "{{message}}"
-  },
-  "nightEnd": {
-    "title": "The night has passed",
-    "continue": "Next Night →"
+    "war": {
+      "begin": "성배전쟁의 막이 올랐다.",
+      "dayBegin": "── {{day}}일차 · 낮 ──",
+      "nightBegin": "── {{day}}일차 · 밤 ──",
+      "intent": "{{A}}에게 이 시간의 방침을 전했다.",
+      "commandRefusal": "{{A}}(은)는 명령을 따르지 않았다.",
+      "affection": "{{A}}와(과)의 거리가 달라졌다. ({{delta}})",
+      "quietNight": "아무 일도 없는 밤이었다.",
+      "encounter": {
+        "engage": "{{A}}(이)가 적과 마주쳤다.",
+        "avoided": "기척을 지우고 자리를 떴다.",
+        "forced": "물러설 곳이 없다 — 전투는 피할 수 없다.",
+        "passedBy": "서로를 알아채지 못한 채 스쳐 지나갔다."
+      },
+      "combatResult": "전투가 끝났다. ({{result}})",
+      "npDeploy": "{{A}}의 보구가 개방되었다.",
+      "elimination": "{{A}}(이)가 탈락했다.",
+      "aiClash": "어딘가에서 서번트끼리 충돌했다.",
+      "masterSlain": "마스터가 목숨을 잃었다.",
+      "behead": {
+        "threat": "적 서번트가 마스터의 소재를 잡아냈다.",
+        "sealCall": "영주를 태워 서번트를 불러들였다.",
+        "masterSlain": "마스터는 참수당했다."
+      },
+      "servantFaded": "{{A}}(이)가 마력을 잃고 소멸했다.",
+      "escapeRecovery": "{{A}}(이)가 이탈의 상처를 떨쳐냈다.",
+      "betrayal": "{{A}}의 눈빛이 달라졌다.",
+      "contractBroken": "계약이 끊어졌다. {{A}}(은)는 떠났다.",
+      "seal": {
+        "forceCommand": "영주로 서번트를 억눌렀다. (남은 {{seals}}획)",
+        "summonServant": "영주로 서번트를 불러들였다. (남은 {{seals}}획)"
+      },
+      "victory": "성배는 이쪽의 것이 되었다.",
+      "playerDefeated": "여기서 끝이다."
+    },
+    "map": {
+      "move": {
+        "servant": "서번트가 {{to}}(으)로 이동했다.",
+        "master": "마스터가 {{to}}(으)로 이동했다."
+      },
+      "leyline": {
+        "occupy": "{{node}}의 영맥을 점거했다."
+      },
+      "slot": {
+        "missed": "{{node}}에서는 아무것도 찾지 못했다.",
+        "leylineBoost": "숨은 영맥을 찾아냈다.",
+        "workshopClue": "적 공방의 흔적을 발견했다.",
+        "catalystRelic": "촉매의 유물을 손에 넣었다.",
+        "trap": "함정이었다.",
+        "neutralMage": "중립 마술사와 마주쳤다."
+      },
+      "vision": {
+        "spotted": "기척을 잡아냈다.",
+        "missed": "놓쳤다."
+      }
+    },
+    "move": {
+      "servant": "서번트가 {{to}}(으)로 이동했다."
+    },
+    "vision": {
+      "spotted": "기척을 잡아냈다."
+    },
+    "intel": {
+      "research": {
+        "success": "문헌조사 — 단서 {{clues}}건을 얻었다.",
+        "failed": "문헌조사는 소득이 없었다."
+      },
+      "clue": "단서를 하나 잡았다. ({{axis}})",
+      "trueName": "{{B}}의 진명을 특정했다."
+    },
+    "mana": {
+      "supply": "마력공급 — {{result}}",
+      "transfer": "마력 {{amount}}을(를) 전달했다."
+    },
+    "ops": {
+      "ambush": {
+        "set": "{{node}}에 매복을 깔았다.",
+        "sprung": "매복이 걸려들었다."
+      },
+      "territory": "{{node}}에 진지를 세웠다.",
+      "workshopFortify": "공방을 강화했다. (Lv.{{level}})",
+      "workshopHeld": "공방이 침입을 막아냈다."
+    },
+    "ai": {
+      "madDisobey": "광화한 서번트가 명령을 무시했다."
+    },
+    "debug": {
+      "rollResolved": "판정 해석됨."
+    },
+    "combat": {
+      "begin": "전투 개시 — 간합 {{distance}}",
+      "hit": "명중 — {{damage}} 피해",
+      "miss": "빗나갔다.",
+      "fumble": "대실패 — 태세가 무너졌다.",
+      "evade": "회피 자세를 잡았다.",
+      "evadeRetreat": "회피하며 물러났다.",
+      "outOfRange": "간합 밖 — 헛손질.",
+      "distanceShift": "간합이 움직였다.",
+      "distanceHeld": "간합을 유지했다.",
+      "disengageAttempt": "이탈을 시도한다.",
+      "disengaged": "전장을 벗어났다.",
+      "defeated": "쓰러졌다.",
+      "end": "전투 종료.",
+      "luckSave": "행운이 목숨을 붙들었다.",
+      "npDeclare": "보구 개방을 선언했다.",
+      "npFire": "보구가 발동한다.",
+      "npHit": "보구 직격 — {{damage}} 피해",
+      "npEvade": "보구를 피해냈다.",
+      "npCounter": "맞보구.",
+      "npResponse": "대응했다.",
+      "observe": "관측 태세.",
+      "observeClue": "단서를 캐냈다.",
+      "observeFail": "아무것도 읽어내지 못했다.",
+      "observeReveal": "적의 보정 하나를 간파했다.",
+      "postureBroken": "태세가 무너졌다.",
+      "proposeSuccess": "제안이 받아들여졌다.",
+      "proposeFailure": "제안은 무시당했다.",
+      "sealEscape": "영주로 전장을 이탈했다.",
+      "skill": "스킬을 발동했다.",
+      "stance": "태세를 바꿨다.",
+      "statusDamage": "지속 피해 {{damage}}",
+      "statusExpired": "상태이상이 풀렸다.",
+      "stunned": "행동하지 못했다."
+    }
   },
   "memoir": {
     "title": "Grail War Memoir",
-    "continue": "Close the memoir"
+    "continue": "Close the memoir",
+    "dayMarker": "{{day}}일차",
+    "opening": {
+      "victory": "제6차 성배전쟁 — {{servant}}와(과) 함께 {{days}}일을 버텨냈다.",
+      "defeat": "제6차 성배전쟁 — {{days}}일째, 모든 것이 끝났다.",
+      "unfinished": "제6차 성배전쟁 — 기록은 {{days}}일째에서 멈춰 있다."
+    },
+    "firstEncounter": "처음으로 다른 서번트와 칼을 맞댔다.",
+    "victory": "그 싸움은 이쪽의 것이었다.",
+    "defeat": "패배했다. 몸도, 마음도 상했다.",
+    "draw": "승부는 나지 않았다.",
+    "npDeploy": "보구가 밤을 갈랐다.",
+    "elimination": "{{A}}(이)가 사라졌다.",
+    "sealUse": "영주 한 획을 태웠다.",
+    "sealEscape": "영주가 목숨을 건져 주었다.",
+    "manaSupply": "마력을 나누는 밤이 있었다.",
+    "alliance": "잠시나마 손을 잡았다.",
+    "betrayal": "믿음이 무너지는 소리를 들었다.",
+    "quietNight": "아무 일도 일어나지 않는 밤이었다.",
+    "escape": "물러서는 것도 하나의 선택이었다.",
+    "commandRefusal": "명령은 끝내 닿지 않았다.",
+    "wish": "성배에 빈 소원 — 「{{wish}}」",
+    "closing": {
+      "hostile": "{{servant}}(은)는 끝내 이쪽을 인정하지 않았다.",
+      "wary": "{{servant}}와(과)의 사이에는 마지막까지 거리가 있었다.",
+      "neutral": "{{servant}}와(과)는 계약자 이상도 이하도 아니었다.",
+      "trusting": "{{servant}}(은)는 이쪽을 믿어 주었다.",
+      "intimate": "{{servant}}와(과)는 서로에게 등을 맡길 수 있었다.",
+      "devoted": "{{servant}}(은)는 마지막 순간까지 곁에 있었다."
+    }
   },
   "gameOver": {
     "victory": "Holy Grail War Victory!",
-    "defeat": "Defeat...",
-    "winnerMessage": "{{name}} obtained the Grail after {{days}} days",
-    "loserMessage": "Your Servant has fallen",
-    "fallen": "You have fallen.",
-    "backToDashboard": "Back to Dashboard",
-    "playAgain": "Try Again"
-  },
-  "sealBoost": "{{name}}'s Master used a Command Seal to boost combat power!",
-  "npFullPower": "{{name}}'s Master deployed Noble Phantasm '{{np}}' with a Command Seal!",
-  "detectedPenalty": "{{name}} suffered a detection penalty",
-  "territoryBonus": "{{name}}'s Territory Creation activated",
-  "territoryCreation": "{{name}}'s Territory Creation {{rank}} activated! Combat bonus",
-  "specialAttack": "{{attacker}}'s '{{npName}}' — Special attack against {{defender}}! ({{traits}}, {{multiplier}})",
-  "startTRPG": "Manual Battle",
-  "startTRPGDesc": "Make strategic choices and join the Holy Grail War directly",
-  "tips": {
-    "title": "Battle Guide",
-    "npDeploy": "NP Deploy: Uses Command Seal, combat bonus based on NP rank (C=+10%, A=+17.5%, EX=+20%)",
-    "specialAttack": "Special Attack: Auto-triggers based on enemy traits (win rate +7.5~22.5%)",
-    "escape": "Escape: Based on AGI/LCK difference, Riding/Presence Concealment bonus (base 50%)",
-    "noEscapeDay7": "Day 7+: No escape allowed, all servants gather at Fuyuki Bridge",
-    "guard": "Guard: +10% defense bonus in combat",
-    "ambush": "Assassin Ambush: When hunting, ambush chance based on Presence Concealment (+20% if success)",
-    "antiMagic": "Magic Resistance: Saber/Lancer/Archer get bonus vs Caster",
-    "territory": "Territory Creation: Combat bonus after 2+ turns on same tile"
+    "defeat": "Defeat..."
   },
   "affectionNotification": {
-    "label": "Relationship with Master",
-    "delta": "{{tierLabel}}{{delta}}"
-  },
-  "manaSupply": {
-    "title": "Mana Supply",
-    "prompt": "Will you supply mana?",
-    "promptWithName": "{{name}} seems to trust the Master... Supply mana?",
-    "promptWeakness": "{{name}} seems greatly weakened by defeat. Attempt to improve their condition with mana supply?",
-    "supply": "Supply Mana",
-    "skip": "Skip",
-    "resultTitle": "Mana Supply Result",
-    "perfect": "Perfect",
-    "good": "Good",
-    "normal": "Normal",
-    "poor": "Poor",
-    "critical_fail": "Critical Failure",
-    "statChange": "Combat Power {{delta}}",
-    "affectionChange": "{{tierLabel}}{{delta}}",
-    "continue": "Continue"
+    "label": "Relationship with Master"
   },
   "affection": {
     "hostile": "Hostile",
@@ -199,82 +390,198 @@
     "intimate": "Intimate",
     "devoted": "Devoted"
   },
-  "spectating": "Spectating...",
-  "tabs": {
-    "status": "Status",
-    "log": "Log",
-    "servant": "My Servant"
+  "stage": {
+    "tabInfo": "정보",
+    "tabLog": "기록",
+    "backlogTitle": "백로그",
+    "backlogClose": "닫기",
+    "autoOn": "AUTO",
+    "autoOff": "auto",
+    "autoToggle": "자동 진행"
   },
-  "loop": {
-    "intent": {
-      "hunt": "Hunt",
-      "guard": "Guard",
-      "hide": "Hide"
+  "panels": {
+    "servant": {
+      "npGauge": "NP 게이지",
+      "mana": "마력",
+      "seals": "영주",
+      "escapePenalty": "이탈 페널티",
+      "nextCombatBuff": "다음 전투 버프",
+      "stat": {
+        "strength": "근력",
+        "endurance": "내구",
+        "agility": "민첩",
+        "mana": "마력",
+        "luck": "행운",
+        "np": "보구"
+      }
     },
-    "battleWinTrust": "Victory! {{name}} trusts the Master even more deeply now.",
-    "battleLossAnxiety": "{{name}} looks uneasy after the defeat.",
-    "commandRefusal": "{{name}} refuses the order! ({{from}} → {{to}})",
-    "actionPositive": "{{name}} seems pleased with the Master's decision.",
-    "actionNegative": "{{name}} doesn't seem to approve of the Master's choice.",
-    "actionNeutral": "{{name}} follows the Master's order without a word.",
-    "escapeRelief": "{{name}} seems relieved by the Master's judgment.",
-    "crisisEscapeRelief": "Crisis averted. {{name}} seems relieved by the Master's judgment.",
-    "escapeRefused": "{{name}} refuses to retreat and continues fighting! (Master trust: Low)",
-    "master": "Master",
-    "penaltyStatus1": "{{name}} is suffering from the aftermath of defeat.",
-    "penaltyStatus2": "{{name}} is still recovering from Spirit Origin damage.",
-    "penaltyStatus3": "{{name}}'s mana flow is unstable. The Spirit Core may be cracked.",
-    "affStatus": {
-      "hostile1": "{{name}} is hostile toward the Master. Caution is advised.",
-      "hostile2": "The wariness in {{name}}'s eyes refuses to fade.",
-      "wary1": "{{name}} still doesn't trust the Master.",
-      "wary2": "{{name}} is keeping a distance from the Master.",
-      "neutral1": "{{name}} maintains a normal relationship with the Master.",
-      "trusting1": "{{name}} trusts the Master.",
-      "trusting2": "{{name}} acts steadily at the Master's side.",
-      "intimate1": "{{name}} has formed a deep bond with the Master.",
-      "devoted1": "{{name}} has resolved to do anything for the Master."
+    "intel": {
+      "title": "정보",
+      "unknown": "???",
+      "noEnemies": "확인된 적 없음",
+      "winrate": "승률",
+      "lastSeen": "최종 목격: {{label}}",
+      "clue": {
+        "weapon": "무장",
+        "origin": "시대",
+        "gender": "성별",
+        "trait": "특성"
+      },
+      "fog": {
+        "unknown": "미확인",
+        "classRevealed": "클래스 판명",
+        "statsRevealed": "능력 파악",
+        "fullyRevealed": "완전 파악"
+      }
     },
-    "manaPositive": "{{name}} seems satisfied with the mana transfer.",
-    "manaNegative": "{{name}} doesn't seem pleased with this mana transfer.",
-    "sealForceControl": "The Command Seal forcibly restrains {{name}}. But {{name}}'s gaze has grown colder."
+    "chronicle": {
+      "dayHeader": "제{{day}}일 — {{segment}}",
+      "segmentDay": "낮",
+      "segmentNight": "밤",
+      "jumpToLatest": "새 기록 ↓",
+      "empty": "아직 기록이 없다.",
+      "dayUnit": "일차"
+    },
+    "supply": {
+      "title": "마력 공급",
+      "method": {
+        "ritual": {
+          "name": "의식",
+          "tagline": "확실하다. 굴리지 않는다.",
+          "badge": "분산 ~0"
+        },
+        "direct": {
+          "name": "직접",
+          "tagline": "도박. 만족도가 모든 것을 정한다.",
+          "badge": "분산 최대"
+        },
+        "attune": {
+          "name": "동조",
+          "tagline": "느리게, 깊게. 오늘 밤은 무방비가 된다.",
+          "badge": "친밀도↑"
+        }
+      },
+      "apCost": "AP {{count}}",
+      "input": "투입량",
+      "manaSpent": "소모 마력",
+      "expectedTransfer": "예상 전달",
+      "affectionNote": "친밀도",
+      "riskHint": "투입량이 높을수록 대실패 피해가 커진다.",
+      "insufficientAp": "행동력 부족",
+      "confirm": "공급 개시",
+      "skip": "건너뛰기"
+    },
+    "memoir": {
+      "title": "성배전쟁 기록서 ── 제6차",
+      "master": "마스터",
+      "servant": "서번트",
+      "relationship": "관계",
+      "fate": "운명점",
+      "fateValue": "{{setting}}설정 {{used}}사용",
+      "result": "결과",
+      "resultDay": "{{day}}일차",
+      "rollStats": "판정 통계",
+      "rollTotal": "총 판정",
+      "rollCrits": "대성공",
+      "rollFumbles": "대실패",
+      "rollLuckSaves": "행운 발동",
+      "noFateUsed": "── 운명에 기대지 않았다.",
+      "copyText": "기록 복사",
+      "restart": "새로운 전쟁",
+      "defaultMaster": "이름 없는 마스터",
+      "outcome": {
+        "victory": "우승",
+        "defeat": "탈락",
+        "unfinished": "미완"
+      }
+    }
   },
-  "narrative": {
-    "nightHeader": "Night {{day}}",
-    "quietNight": "A quiet night settles over Fuyuki City.",
-    "eliminated": "{{name}} has been eliminated.",
-    "npSealUse": "{{name}} unleashes Noble Phantasm '{{np}}' with a Command Seal!",
-    "sealBoost": "{{name}}'s Master uses a Command Seal! Combat power increases!",
-    "ambushSuccess": "{{name}}'s ambush succeeds! (Presence Concealment {{rank}})",
-    "ambushFail": "{{name}}'s ambush was seen through.",
-    "detectedPenalty": "{{name}} suffers a detection penalty.",
-    "skillFallback": "{{name}}'s skill activates.",
-    "enemySealEscape": "{{name}}'s Master uses a Command Seal! Forced transfer — {{name}} withdraws from the battlefield!",
-    "enemyEscaped": "{{name}} has withdrawn from the battlefield.",
-    "betrayalDefeat1": "Betrayed by {{name}}. Leaving you bleeding on the ground, {{name}} vanishes into the night.",
-    "betrayalDefeat2": "{{name}}'s blade pierces the Master. The contract is broken. {{name}} turns away without a word.",
-    "betrayalDefeat3": "{{name}} tears away even the Master's Command Seals and leaves the battlefield. Only the cold night wind passes over your fallen body.",
-    "spiritCoreDestroyed": "{{name}}'s Spirit Core has been destroyed. Withdrawal is commencing...",
-    "defeat": "Defeat...",
-    "betrayalKillingIntent": "{{name}}'s killing intent is directed at the Master.",
-    "betrayalRefusal": "{{name}} no longer intends to obey the Master's commands."
+  "segment": {
+    "day": "낮",
+    "night": "밤"
   },
-  "affectionNoChange": "(No affection change)",
-  "tileNames": {
-    "ryuudou": "Ryuudou Temple",
-    "miyama": "Miyama District",
-    "school": "School",
-    "forest": "Forest",
-    "bridge": "Fuyuki Bridge",
-    "downtown": "Downtown",
-    "port": "Harbor",
-    "church": "Church",
-    "park": "Riverside Park"
-  },
-  "betrayal": {
-    "title": "Your Servant is attempting betrayal!",
-    "useSeal": "Restrain Servant with Command Seal (1 seal)",
-    "accept": "Accept your fate...",
-    "noSeals": "No Command Seals left..."
+  "game": {
+    "header": {
+      "day": "{{day}} / {{max}}일차",
+      "ap": "AP {{ap}}/{{max}}"
+    },
+    "script": {
+      "skipAll": "건너뛰기"
+    },
+    "error": {
+      "noPlayer": "진영 정보를 찾을 수 없습니다."
+    },
+    "intro": {
+      "l1": "후유키 시. 60년을 기다린 성배가 다시 내려왔다.",
+      "l2": "일곱의 마스터, 일곱 기의 서번트. 끝까지 남는 것은 하나뿐이다.",
+      "l3": "열나흘. 그 안에서 살아남아라.",
+      "begin": "「시작한다」"
+    },
+    "move": {
+      "title": "이동",
+      "servant": "서번트",
+      "master": "마스터",
+      "current": "현재 위치 — {{node}}"
+    },
+    "actions": {
+      "title": "행동",
+      "scout": "조사",
+      "occupyLeyline": "영맥 점거",
+      "research": "문헌조사",
+      "researchTarget": "조사 대상",
+      "unknownTarget": "미지의 진영 {{n}}",
+      "workshopFortify": "공방 강화",
+      "ambush": "매복",
+      "territory": "진지 설치",
+      "supply": "마력 공급"
+    },
+    "endSegment": {
+      "day": "이 낮을 마친다",
+      "night": "이 밤을 마친다"
+    },
+    "encounter": {
+      "title": "조우",
+      "kind": {
+        "mutual": "서로를 발견했다",
+        "playerDetects": "이쪽이 먼저 발견했다",
+        "enemyDetects": "발견당했다"
+      },
+      "pickDistance": "초기 간합 선택",
+      "fight": "「맞선다」",
+      "flee": "「피한다」",
+      "cannotFlee": "피할 수 없다",
+      "continue": "계속한다"
+    },
+    "behead": {
+      "title": "참수 위기",
+      "body": "적 서번트가 마스터 앞에 섰다. 영주를 태워 서번트를 부를 것인가.",
+      "useSeal": "영주를 사용한다",
+      "refuse": "영주를 아낀다"
+    },
+    "betrayal": {
+      "title": "계약 파탄",
+      "body": "서번트가 계약을 끊으려 한다. 영주로 억누를 것인가.",
+      "useSeal": "영주로 억누른다",
+      "accept": "받아들인다"
+    },
+    "seals": {
+      "remaining": "영주 {{count}}획"
+    },
+    "nightEnd": {
+      "title": "{{day}}일차 밤이 저문다",
+      "quiet": "고요한 밤이었다.",
+      "dawn": "「날이 밝는다」"
+    },
+    "wish": {
+      "title": "성배에 바라는 것",
+      "body": "성배는 눈앞에 있다. 무엇을 빌 것인가.",
+      "placeholder": "소원을 적는다…",
+      "confirm": "소원을 확정한다"
+    },
+    "over": {
+      "days": "{{day}}일차에 막을 내렸다.",
+      "openMemoir": "기록서 보기",
+      "newWar": "새로운 전쟁"
+    }
   }
 }

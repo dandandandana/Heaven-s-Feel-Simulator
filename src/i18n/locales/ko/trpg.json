@@ -1,10 +1,4 @@
 {
-  "title": "수동 전투 모드",
-  "header": {
-    "day": "제{{day}}일차 밤",
-    "seals": "영주 잔여: {{count}}획",
-    "position": "현재 위치: {{tile}}"
-  },
   "intent": {
     "title": "행동 선택",
     "hunt": "사냥",
@@ -14,183 +8,379 @@
     "hide": "은신",
     "hideDesc": "숨어서 발각을 피합니다"
   },
-  "movement": {
-    "title": "이동 선택",
-    "current": "현재 위치",
-    "stay": "제자리",
-    "ridingBonus": "기승 보너스: 2타일 이동 가능",
-    "mapSelect": "맵에서 이동할 타일을 선택하세요"
-  },
-  "encounter": {
-    "title": "조우!",
-    "ambushTitle": "기습!",
-    "ambushMessage": "은신 중이던 {{class}} 서번트를 기습했습니다!",
-    "message": "{{class}} 서번트와 조우했습니다!",
-    "fight": "전투",
-    "escape": "도주",
-    "escapeChance": "도주 확률: {{chance}}%",
-    "winRate": "승률: {{rate}}%",
-    "sealEscape": "영주 사용 (확정 도주)",
-    "sealBoost": "영주 사용 (전투력 +30%)",
-    "sealNP": "영주 사용 (보구 풀파워)",
-    "noEscape": "7일차 이후 — 도주할 수 없다!",
-    "escapePenalty": "{{name}}: 도주로 인해 스탯 -{{penalty}}"
-  },
   "combat": {
-    "title": "전투 결과",
-    "victory": "{{name}} 승리!",
-    "defeat": "패배...",
-    "draw": "무승부 — 양측 생존",
-    "winRate": "승률: {{rate}}%"
-  },
-  "survivors": {
-    "title": "생존자 현황",
-    "unknown": "???",
-    "classRevealed": "{{class}} (???)",
-    "alive": "생존",
-    "dead": "탈락",
-    "you": "당신"
-  },
-  "commandSeal": {
-    "title": "영주",
-    "remaining": "{{count}}획 남음",
-    "boost": "전투력 부스트 (+30%)",
-    "escape": "강제 도주 (100%)",
-    "npFullPower": "보구 풀파워 (보구 보정 2x)",
-    "madControl": "광화 제어"
-  },
-  "counterSeal": {
-    "title": "적 마스터의 영주!",
-    "message": "상대 마스터가 영주를 사용하려 합니다... 맞서 사용하시겠습니까?",
-    "decline": "사용하지 않음",
-    "enemySeals": "적 영주"
-  },
-  "defeatEscape": {
-    "title": "패배 위기!",
-    "message": "패배할 것 같다. 도주를 시도하시겠습니까?",
-    "tryEscape": "도주하기 ({{chance}}%) — 스탯 페널티 O",
-    "sealEscape": "영주 사용 (확정 도주) — 스탯 페널티 O",
-    "refusedMessage": "{{name}}은(는) 후퇴를 거부하고 싸움을 속행한다! (마스터 신뢰: 낮음)"
-  },
-  "playerEscaped": {
-    "title": "도주 성공!",
-    "message": "도주에 성공했다!",
-    "sealMessage": "영주를 사용하여 도주에 성공했다!"
-  },
-  "forcedBridge": {
-    "title": "강제 집합!",
-    "message": "7일차 이후, 모든 서번트가 후유키 대교로 강제 소환됩니다. 도주는 불가능합니다.",
-    "gather": "성배의 힘이 후유키 대교에 집중된다... 모든 영령이 최후의 결전장으로 소환된다."
-  },
-  "action": {
-    "indicator": "행동 {{current}}/{{max}}"
-  },
-  "enemyEscaped": {
-    "title": "적 도주!",
-    "message": "{{name}}(이)가 도주했다!",
-    "sealMessage": "적 {{name}}(이)가 영주를 사용해 성공적으로 도주했다!"
+    "dice": {
+      "outcome": {
+        "critSuccess": "대성공",
+        "success": "성공",
+        "failure": "실패",
+        "critFailure": "대실패"
+      },
+      "hiddenMod": "+ ?",
+      "total": "합계",
+      "vsDc": "DC {{dc}}",
+      "marginLabel": "여유차",
+      "overwhelm": "압도",
+      "opposedMine": "나",
+      "opposedEnemy": "상대",
+      "confirm": "확정",
+      "reroll": "운명점 ─ 재굴림 ({{used}}/{{max}})"
+    },
+    "distance": {
+      "unknownEnemy": "???",
+      "tick": {
+        "0": "접적",
+        "1": "근접",
+        "2": "중거리",
+        "3": "원거리",
+        "4": "이탈권"
+      },
+      "pendingMove": {
+        "advance": "접근 시도 중",
+        "hold": "유지 중",
+        "retreat": "후퇴 시도 중"
+      }
+    },
+    "status": {
+      "curse": {
+        "name": "저주",
+        "desc": "전 판정 −1, 매 턴 도트 피해."
+      },
+      "fear": {
+        "name": "공포",
+        "desc": "공격 판정 −2. 2스택이면 접근 자체가 불가."
+      },
+      "stun": {
+        "name": "스턴",
+        "desc": "이번 턴 행동 불가."
+      },
+      "skillSeal": {
+        "name": "스킬봉쇄",
+        "desc": "스킬을 사용할 수 없다."
+      },
+      "npSeal": {
+        "name": "보구봉쇄",
+        "desc": "보구를 개방할 수 없다 — 약자의 생명줄."
+      },
+      "bleed": {
+        "name": "출혈",
+        "desc": "매 턴 도트 피해."
+      },
+      "daze": {
+        "name": "현혹",
+        "desc": "방어 판정 −3."
+      }
+    },
+    "npGauge": {
+      "label": "NP 게이지",
+      "masked": "???"
+    },
+    "command": {
+      "title": {
+        "attack": "공격",
+        "evade": "회피",
+        "stance": "스탠스",
+        "decision": "결단"
+      },
+      "move": {
+        "advance": "접근",
+        "hold": "유지",
+        "retreat": "후퇴"
+      },
+      "stance": {
+        "offense": "공세",
+        "harass": "견제",
+        "observe": "관측"
+      },
+      "decision": {
+        "npUnveil": "보구 개방",
+        "disengage": "이탈",
+        "sealEscape": "영주 탈출",
+        "propose": "제안"
+      },
+      "reason": {
+        "observing": "관측 태세 중에는 공격할 수 없다",
+        "rangeBlocked": "이 거리에서는 공격이 불가능하다",
+        "npNotFull": "보구 게이지가 가득 차지 않았다",
+        "noSeals": "영주가 남아있지 않다",
+        "proposeDisabled": "지금은 제안할 수 없다"
+      }
+    },
+    "npResponse": {
+      "title": "보구 개방! 대응을 선택하라",
+      "choice": {
+        "evade": "회피",
+        "guard": "방어",
+        "sealEscape": "영주 탈출",
+        "disengage": "이탈",
+        "counterNp": "맞보구"
+      },
+      "reason": {
+        "trueNameUnknown": "진명 미특정",
+        "noSeals": "영주가 남아있지 않다",
+        "npNotFull": "보구 게이지가 가득 차지 않았다"
+      }
+    },
+    "cinematic": {
+      "rank": "랭크 {{rank}}",
+      "skipHint": "탭하여 넘기기"
+    },
+    "screen": {
+      "noCombat": "전투가 진행 중이 아닙니다.",
+      "unknownServant": "???",
+      "waiting": "상대의 행동을 기다리는 중...",
+      "close": "전투 종료",
+      "advance": "계속"
+    },
+    "reject": {
+      "noCombat": "전투 중이 아니다",
+      "ended": "전투는 이미 끝났다",
+      "observeStance": "관측 태세 중에는 공격할 수 없다",
+      "rangeBlocked": "이 간합에서는 닿지 않는다",
+      "skillSeal": "스킬이 봉쇄되어 있다",
+      "npPending": "이미 보구 개방을 선언했다",
+      "npSeal": "보구가 봉쇄되어 있다",
+      "npGauge": "보구 게이지가 가득 차지 않았다",
+      "proposeDisabled": "지금은 제안할 수 없다",
+      "alreadyTruce": "이미 불가침이 성립했다",
+      "noSeal": "영주가 남아있지 않다"
+    }
   },
   "map": {
-    "title": "후유키 시 맵"
-  },
-  "area": {
-    "leyline": "영맥 — 캐스터 진지작성 보너스",
-    "stealth": "은신 보너스 — 발각 확률 -10%",
-    "encounter": "조우 확률 상승 구역",
-    "neutral": "중립지대 — 전투 확률 감소",
-    "exposed": "개활지 — 은신 페널티, Archer +5%"
+    "title": "후유키 시 맵",
+    "district": {
+      "ryuudou": "류도지",
+      "miyama-res": "미야마 주택가",
+      "school-hill": "학교 언덕",
+      "einzbern-forest": "아인츠베른 숲",
+      "fuyuki-bridge": "후유키 대교",
+      "south-bridge": "신후유키교",
+      "harbor": "항만",
+      "shinto-dt": "신도 중심가",
+      "station": "역전",
+      "church-hill": "교회 언덕",
+      "riverside-park": "강변공원"
+    },
+    "node": {
+      "ryuudou:mountain-gate": "산문",
+      "ryuudou:stone-steps": "돌계단",
+      "ryuudou:main-hall": "본당",
+      "ryuudou:back-shrine": "안쪽 사당",
+      "miyama-res:emiya-house": "에미야 저택",
+      "miyama-res:crossroads": "교차로",
+      "miyama-res:matou-manor": "마토 저택",
+      "miyama-res:tohsaka-manor": "토오사카 저택",
+      "miyama-res:backwoods": "뒷숲",
+      "school-hill:front-gate": "정문",
+      "school-hill:courtyard": "안뜰",
+      "school-hill:main-building": "본관",
+      "school-hill:boiler-room": "보일러실",
+      "school-hill:back-hill": "뒷산",
+      "einzbern-forest:trailhead": "숲 입구",
+      "einzbern-forest:old-road": "옛길",
+      "einzbern-forest:deep": "숲속 깊은 곳",
+      "einzbern-forest:ruined-castle": "폐성",
+      "einzbern-forest:abandoned-mill": "폐제분소",
+      "einzbern-forest:hollow": "움푹한 골짜기",
+      "fuyuki-bridge:west-approach": "서쪽 진입로",
+      "fuyuki-bridge:mid-span": "다리 중앙",
+      "fuyuki-bridge:east-approach": "동쪽 진입로",
+      "south-bridge:west-ramp": "서쪽 램프",
+      "south-bridge:mid-span": "다리 중앙",
+      "south-bridge:east-ramp": "동쪽 램프",
+      "harbor:customs-office": "세관",
+      "harbor:container-yard": "컨테이너 야드",
+      "harbor:warehouse": "창고",
+      "harbor:pier": "부두",
+      "harbor:dry-dock": "건선거",
+      "harbor:sunken-quay": "침몰한 선착장",
+      "shinto-dt:riverside-road": "강변로",
+      "shinto-dt:central-ave": "중앙대로",
+      "shinto-dt:high-rise": "고층빌딩",
+      "shinto-dt:department-store": "백화점",
+      "shinto-dt:back-alley": "뒷골목",
+      "station:west-plaza": "서쪽 광장",
+      "station:station-front": "역전 광장",
+      "station:concourse": "콩코스",
+      "station:north-road": "북쪽 도로",
+      "station:underpass": "지하도",
+      "station:east-avenue": "동쪽 대로",
+      "church-hill:hill-road": "언덕길",
+      "church-hill:church": "교회",
+      "church-hill:graveyard": "묘지",
+      "church-hill:catacombs": "지하묘지",
+      "riverside-park:north-walk": "북쪽 산책로",
+      "riverside-park:open-lawn": "개활 잔디밭",
+      "riverside-park:east-path": "동쪽 오솔길",
+      "riverside-park:ghost-house": "폐저택",
+      "riverside-park:water-gate": "수문"
+    }
   },
   "log": {
-    "encounter": "{{class}}(이)가 {{tile}}에서 {{enemyClass}}와 조우했다",
-    "ambush": "{{name}}의 기습! 그림자 속에서 나타났다",
-    "ambushDetection": "은신 중이던 {{name}}을(를) 발견했다!",
-    "antiMagic": "{{name}}의 대마력이 마술 공격을 막아냈다",
-    "specialAttack": "진명 해방 — {{attacker}}의 '{{np}}' {{target}} 특공이 발동한다!",
-    "commandSeal": "마스터가 영주를 사용했다! ({{type}})",
-    "commandSealWithClass": "{{class}}의 마스터가 영주를 사용했다! ({{type}})",
-    "quietNight": "제{{day}}일차 밤 — 고요한 밤이 찾아왔다",
-    "draw": "{{a}} vs {{b}} — 승부가 나지 않았다",
-    "victory": "{{winner}}(이)가 {{loser}}를 쓰러뜨렸다",
-    "escapeSuccess": "{{name}}(이)가 성공적으로 도주했다",
-    "escapeFail": "{{name}}의 도주 실패!",
-    "sealEscape": "{{name}}(이)가 영주를 사용해서 도주했다!",
-    "escapeRecovery": "{{name}}(이)가 기운을 차렸다! (도주 페널티 회복)",
-    "npDeploy": "{{name}}의 '{{np}}' 보구 전개!",
-    "noEscape": "7일차 이후 — 도주할 수 없다!",
-    "playerDetected": "은신 중에 {{seeker}}에게 발각당했다!",
-    "detected": "{{hider}}(이)가 {{seeker}}에게 발각되었다!",
-    "madDisobey": "{{name}}의 광화가 발동! 마스터의 명령을 무시하고 {{overriddenIntent}}에 나선다 ({{originalIntent}} 명령 무시)",
-    "madDisobeyClass": "{{class}}의 광화가 발동! 마스터의 명령을 무시하고 {{overriddenIntent}}에 나선다",
-    "aiCombatSameTile": "{{classA}}(과)와 {{classB}}(이)가 {{tile}}에서 교전 중!",
-    "aiCombatAdjacent": "인근에서 교전음이 들린다... ({{classA}} vs {{classB}})",
-    "aiCombatDistant": "먼 곳에서 마력 파동이 감지되었다...",
-    "elimination": "{{name}}(이)가 탈락했다",
-    "independentAction": "{{name}}(이)가 단독행동으로 {{days}}일간 잔존한다",
-    "gameOver": "성배전쟁 종결 — {{winner}}(이)가 승리했다",
-    "affectionChange": "{{name}}의 호감도가 {{delta}} 변화했다",
-    "commandRefusal": "{{name}}(이)가 명령을 거부했다! ({{ordered}} → {{actual}})",
-    "manaSupply": "마력공급 — {{name}}: {{result}} ({{narration}})",
-    "allianceFormed": "{{nameA}}(과)와 {{nameB}}(이)가 동맹을 결성했다",
-    "betrayal": "{{betrayer}}(이)가 {{victim}}를 배신했다!",
-    "nightStatus": "{{message}}"
-  },
-  "nightEnd": {
-    "title": "밤이 지나갔다",
-    "continue": "다음 밤으로 →"
+    "war": {
+      "begin": "성배전쟁의 막이 올랐다.",
+      "dayBegin": "── {{day}}일차 · 낮 ──",
+      "nightBegin": "── {{day}}일차 · 밤 ──",
+      "intent": "{{A}}에게 이 시간의 방침을 전했다.",
+      "commandRefusal": "{{A}}(은)는 명령을 따르지 않았다.",
+      "affection": "{{A}}와(과)의 거리가 달라졌다. ({{delta}})",
+      "quietNight": "아무 일도 없는 밤이었다.",
+      "encounter": {
+        "engage": "{{A}}(이)가 적과 마주쳤다.",
+        "avoided": "기척을 지우고 자리를 떴다.",
+        "forced": "물러설 곳이 없다 — 전투는 피할 수 없다.",
+        "passedBy": "서로를 알아채지 못한 채 스쳐 지나갔다."
+      },
+      "combatResult": "전투가 끝났다. ({{result}})",
+      "npDeploy": "{{A}}의 보구가 개방되었다.",
+      "elimination": "{{A}}(이)가 탈락했다.",
+      "aiClash": "어딘가에서 서번트끼리 충돌했다.",
+      "masterSlain": "마스터가 목숨을 잃었다.",
+      "behead": {
+        "threat": "적 서번트가 마스터의 소재를 잡아냈다.",
+        "sealCall": "영주를 태워 서번트를 불러들였다.",
+        "masterSlain": "마스터는 참수당했다."
+      },
+      "servantFaded": "{{A}}(이)가 마력을 잃고 소멸했다.",
+      "escapeRecovery": "{{A}}(이)가 이탈의 상처를 떨쳐냈다.",
+      "betrayal": "{{A}}의 눈빛이 달라졌다.",
+      "contractBroken": "계약이 끊어졌다. {{A}}(은)는 떠났다.",
+      "seal": {
+        "forceCommand": "영주로 서번트를 억눌렀다. (남은 {{seals}}획)",
+        "summonServant": "영주로 서번트를 불러들였다. (남은 {{seals}}획)"
+      },
+      "victory": "성배는 이쪽의 것이 되었다.",
+      "playerDefeated": "여기서 끝이다."
+    },
+    "map": {
+      "move": {
+        "servant": "서번트가 {{to}}(으)로 이동했다.",
+        "master": "마스터가 {{to}}(으)로 이동했다."
+      },
+      "leyline": {
+        "occupy": "{{node}}의 영맥을 점거했다."
+      },
+      "slot": {
+        "missed": "{{node}}에서는 아무것도 찾지 못했다.",
+        "leylineBoost": "숨은 영맥을 찾아냈다.",
+        "workshopClue": "적 공방의 흔적을 발견했다.",
+        "catalystRelic": "촉매의 유물을 손에 넣었다.",
+        "trap": "함정이었다.",
+        "neutralMage": "중립 마술사와 마주쳤다."
+      },
+      "vision": {
+        "spotted": "기척을 잡아냈다.",
+        "missed": "놓쳤다."
+      }
+    },
+    "move": {
+      "servant": "서번트가 {{to}}(으)로 이동했다."
+    },
+    "vision": {
+      "spotted": "기척을 잡아냈다."
+    },
+    "intel": {
+      "research": {
+        "success": "문헌조사 — 단서 {{clues}}건을 얻었다.",
+        "failed": "문헌조사는 소득이 없었다."
+      },
+      "clue": "단서를 하나 잡았다. ({{axis}})",
+      "trueName": "{{B}}의 진명을 특정했다."
+    },
+    "mana": {
+      "supply": "마력공급 — {{result}}",
+      "transfer": "마력 {{amount}}을(를) 전달했다."
+    },
+    "ops": {
+      "ambush": {
+        "set": "{{node}}에 매복을 깔았다.",
+        "sprung": "매복이 걸려들었다."
+      },
+      "territory": "{{node}}에 진지를 세웠다.",
+      "workshopFortify": "공방을 강화했다. (Lv.{{level}})",
+      "workshopHeld": "공방이 침입을 막아냈다."
+    },
+    "ai": {
+      "madDisobey": "광화한 서번트가 명령을 무시했다."
+    },
+    "debug": {
+      "rollResolved": "판정 해석됨."
+    },
+    "combat": {
+      "begin": "전투 개시 — 간합 {{distance}}",
+      "hit": "명중 — {{damage}} 피해",
+      "miss": "빗나갔다.",
+      "fumble": "대실패 — 태세가 무너졌다.",
+      "evade": "회피 자세를 잡았다.",
+      "evadeRetreat": "회피하며 물러났다.",
+      "outOfRange": "간합 밖 — 헛손질.",
+      "distanceShift": "간합이 움직였다.",
+      "distanceHeld": "간합을 유지했다.",
+      "disengageAttempt": "이탈을 시도한다.",
+      "disengaged": "전장을 벗어났다.",
+      "defeated": "쓰러졌다.",
+      "end": "전투 종료.",
+      "luckSave": "행운이 목숨을 붙들었다.",
+      "npDeclare": "보구 개방을 선언했다.",
+      "npFire": "보구가 발동한다.",
+      "npHit": "보구 직격 — {{damage}} 피해",
+      "npEvade": "보구를 피해냈다.",
+      "npCounter": "맞보구.",
+      "npResponse": "대응했다.",
+      "observe": "관측 태세.",
+      "observeClue": "단서를 캐냈다.",
+      "observeFail": "아무것도 읽어내지 못했다.",
+      "observeReveal": "적의 보정 하나를 간파했다.",
+      "postureBroken": "태세가 무너졌다.",
+      "proposeSuccess": "제안이 받아들여졌다.",
+      "proposeFailure": "제안은 무시당했다.",
+      "sealEscape": "영주로 전장을 이탈했다.",
+      "skill": "스킬을 발동했다.",
+      "stance": "태세를 바꿨다.",
+      "statusDamage": "지속 피해 {{damage}}",
+      "statusExpired": "상태이상이 풀렸다.",
+      "stunned": "행동하지 못했다."
+    }
   },
   "memoir": {
     "title": "📖 성배전쟁 회고록",
-    "continue": "회상 종료"
+    "continue": "회상 종료",
+    "dayMarker": "{{day}}일차",
+    "opening": {
+      "victory": "제6차 성배전쟁 — {{servant}}와(과) 함께 {{days}}일을 버텨냈다.",
+      "defeat": "제6차 성배전쟁 — {{days}}일째, 모든 것이 끝났다.",
+      "unfinished": "제6차 성배전쟁 — 기록은 {{days}}일째에서 멈춰 있다."
+    },
+    "firstEncounter": "처음으로 다른 서번트와 칼을 맞댔다.",
+    "victory": "그 싸움은 이쪽의 것이었다.",
+    "defeat": "패배했다. 몸도, 마음도 상했다.",
+    "draw": "승부는 나지 않았다.",
+    "npDeploy": "보구가 밤을 갈랐다.",
+    "elimination": "{{A}}(이)가 사라졌다.",
+    "sealUse": "영주 한 획을 태웠다.",
+    "sealEscape": "영주가 목숨을 건져 주었다.",
+    "manaSupply": "마력을 나누는 밤이 있었다.",
+    "alliance": "잠시나마 손을 잡았다.",
+    "betrayal": "믿음이 무너지는 소리를 들었다.",
+    "quietNight": "아무 일도 일어나지 않는 밤이었다.",
+    "escape": "물러서는 것도 하나의 선택이었다.",
+    "commandRefusal": "명령은 끝내 닿지 않았다.",
+    "wish": "성배에 빈 소원 — 「{{wish}}」",
+    "closing": {
+      "hostile": "{{servant}}(은)는 끝내 이쪽을 인정하지 않았다.",
+      "wary": "{{servant}}와(과)의 사이에는 마지막까지 거리가 있었다.",
+      "neutral": "{{servant}}와(과)는 계약자 이상도 이하도 아니었다.",
+      "trusting": "{{servant}}(은)는 이쪽을 믿어 주었다.",
+      "intimate": "{{servant}}와(과)는 서로에게 등을 맡길 수 있었다.",
+      "devoted": "{{servant}}(은)는 마지막 순간까지 곁에 있었다."
+    }
   },
   "gameOver": {
     "victory": "성배전쟁 승리!",
-    "defeat": "패배...",
-    "winnerMessage": "{{name}}(이)가 {{days}}일 만에 성배를 획득했습니다",
-    "loserMessage": "당신의 서번트가 쓰러졌습니다",
-    "fallen": "쓰러졌습니다.",
-    "backToDashboard": "대시보드로 돌아가기",
-    "playAgain": "다시 도전"
-  },
-  "sealBoost": "{{name}}의 마스터가 영주로 전투력을 강화했다!",
-  "npFullPower": "{{name}}의 마스터가 영주로 '{{np}}' 보구를 전개했다!",
-  "detectedPenalty": "{{name}}(이)가 은신 발각 페널티를 받았다",
-  "territoryBonus": "{{name}}의 진지작성이 발동했다",
-  "territoryCreation": "{{name}}의 진지작성 {{rank}} 발동! 전투력 보너스",
-  "specialAttack": "{{attacker}}의 '{{npName}}' 보구 — {{defender}}에게 '{{traits}}' 특공! ({{multiplier}})",
-  "startTRPG": "수동 전투 참전",
-  "startTRPGDesc": "직접 전략적 선택을 하며 성배전쟁에 참전합니다",
-  "tips": {
-    "title": "전투 가이드",
-    "npDeploy": "보구 전개: 영주 소비, 보구 랭크에 비례한 전투력 보정 (NP C=+10%, A=+17.5%, EX=+20%)",
-    "specialAttack": "특공: 상대 특성에 따라 보구 특공이 자동 발동 (승률 +7.5~22.5%)",
-    "escape": "도주 확률: 민첩·행운 차이, 기승·기척차단 보유 시 보너스 (기본 50%)",
-    "noEscapeDay7": "7일차 이후: 도주 불가, 전원 후유키 대교 집합",
-    "guard": "경계 자세: 전투 시 방어 보정 +10%",
-    "ambush": "어쌔신 기습: 사냥 의도 시 기척 차단 랭크에 비례해 기습 (성공 시 +20%)",
-    "antiMagic": "대마력: 세이버/랜서/아쳐가 캐스터 상대 시 승률 보정",
-    "territory": "진지작성: 같은 타일에 2턴 이상 체류 시 전투력 보너스"
+    "defeat": "패배..."
   },
   "affectionNotification": {
-    "label": "마스터와의 관계",
-    "delta": "{{tierLabel}}{{delta}}"
-  },
-  "spectating": "관전 중...",
-  "manaSupply": {
-    "title": "마력공급",
-    "prompt": "마력을 공급하시겠습니까?",
-    "promptWithName": "{{name}}이(가) 마스터를 신뢰하는 듯 하다... 마력공급을 할까?",
-    "promptWeakness": "{{name}}은(는) 패배로 인해 크게 쇠약해진 듯 하다. 마력 공급으로 상태를 호전시키는 시도를 할까?",
-    "supply": "마력 공급하기",
-    "skip": "건너뛰기",
-    "resultTitle": "마력공급 결과",
-    "perfect": "대만족",
-    "good": "만족",
-    "normal": "보통",
-    "poor": "불만",
-    "critical_fail": "극실패",
-    "statChange": "전투력 {{delta}}",
-    "affectionChange": "{{tierLabel}}{{delta}}",
-    "continue": "계속하기"
+    "label": "마스터와의 관계"
   },
   "affection": {
     "hostile": "적대",
@@ -200,81 +390,198 @@
     "intimate": "친밀",
     "devoted": "헌신"
   },
-  "tabs": {
-    "status": "전황",
-    "log": "로그",
-    "servant": "내 서번트"
+  "stage": {
+    "tabInfo": "정보",
+    "tabLog": "기록",
+    "backlogTitle": "백로그",
+    "backlogClose": "닫기",
+    "autoOn": "AUTO",
+    "autoOff": "auto",
+    "autoToggle": "자동 진행"
   },
-  "loop": {
-    "intent": {
-      "hunt": "사냥",
-      "guard": "경계",
-      "hide": "은신"
+  "panels": {
+    "servant": {
+      "npGauge": "NP 게이지",
+      "mana": "마력",
+      "seals": "영주",
+      "escapePenalty": "이탈 페널티",
+      "nextCombatBuff": "다음 전투 버프",
+      "stat": {
+        "strength": "근력",
+        "endurance": "내구",
+        "agility": "민첩",
+        "mana": "마력",
+        "luck": "행운",
+        "np": "보구"
+      }
     },
-    "battleWinTrust": "전투를 승리했다! {{name}}은(는) 마스터를 더욱 깊이 신뢰하게 된다.",
-    "battleLossAnxiety": "{{name}}은(는) 패배에 불안한 표정을 짓고 있다.",
-    "commandRefusal": "{{name}}은(는) 명령을 거부했다! ({{from}} → {{to}})",
-    "actionPositive": "{{name}}은(는) 마스터의 방침을 마음에 들어하는 듯 하다.",
-    "actionNegative": "{{name}}은(는) 이번 마스터의 선택이 마음에 들지 않는 눈치다.",
-    "actionNeutral": "{{name}}은(는) 별말 없이 마스터의 명령을 따랐다.",
-    "escapeRelief": "{{name}}은(는) 마스터의 판단에 안도한 듯 하다.",
-    "crisisEscapeRelief": "위기를 넘겼다. {{name}}은(는) 마스터의 판단에 안도한 듯 하다.",
-    "escapeRefused": "{{name}}은(는) 후퇴를 거부하고 싸움을 속행한다! (마스터 신뢰: 낮음)",
-    "master": "마스터",
-    "penaltyStatus1": "{{name}}은(는) 패배의 여파로 고통스러워 하고 있다.",
-    "penaltyStatus2": "{{name}}은(는) 아직 영기 손상을 입은 상태다.",
-    "penaltyStatus3": "{{name}}의 마력 흐름이 불안정하다. 영핵에 금이 간 것 같다.",
-    "affStatus": {
-      "hostile1": "{{name}}은(는) 마스터를 적대하고 있다. 조심해야 할 것 같다.",
-      "hostile2": "{{name}}의 눈빛에서 경계심이 사라지지 않는다.",
-      "wary1": "아직 {{name}}은(는) 마스터를 신뢰하지 못한다.",
-      "wary2": "{{name}}은(는) 마스터와 거리를 유지하고 있다.",
-      "neutral1": "{{name}}은(는) 마스터와 보통의 관계를 유지하고 있다.",
-      "trusting1": "{{name}}은(는) 마스터를 신뢰하고 있다.",
-      "trusting2": "{{name}}은(는) 마스터의 옆에서 안정적으로 행동하고 있다.",
-      "intimate1": "{{name}}은(는) 마스터와 깊은 유대를 쌓고 있다.",
-      "devoted1": "{{name}}은(는) 마스터를 위해서라면 무엇이든 하겠다고 다짐하고 있다."
+    "intel": {
+      "title": "정보",
+      "unknown": "???",
+      "noEnemies": "확인된 적 없음",
+      "winrate": "승률",
+      "lastSeen": "최종 목격: {{label}}",
+      "clue": {
+        "weapon": "무장",
+        "origin": "시대",
+        "gender": "성별",
+        "trait": "특성"
+      },
+      "fog": {
+        "unknown": "미확인",
+        "classRevealed": "클래스 판명",
+        "statsRevealed": "능력 파악",
+        "fullyRevealed": "완전 파악"
+      }
     },
-    "manaPositive": "{{name}}은(는) 마력공급에 만족한 듯 하다.",
-    "manaNegative": "{{name}}은(는) 이번 마력공급이 마음에 들지 않은 눈치다.",
-    "sealForceControl": "영주의 힘으로 {{name}}을(를) 강제로 제어했다. 그러나 {{name}}의 눈빛이 더욱 차가워졌다."
+    "chronicle": {
+      "dayHeader": "제{{day}}일 — {{segment}}",
+      "segmentDay": "낮",
+      "segmentNight": "밤",
+      "jumpToLatest": "새 기록 ↓",
+      "empty": "아직 기록이 없다.",
+      "dayUnit": "일차"
+    },
+    "supply": {
+      "title": "마력 공급",
+      "method": {
+        "ritual": {
+          "name": "의식",
+          "tagline": "확실하다. 굴리지 않는다.",
+          "badge": "분산 ~0"
+        },
+        "direct": {
+          "name": "직접",
+          "tagline": "도박. 만족도가 모든 것을 정한다.",
+          "badge": "분산 최대"
+        },
+        "attune": {
+          "name": "동조",
+          "tagline": "느리게, 깊게. 오늘 밤은 무방비가 된다.",
+          "badge": "친밀도↑"
+        }
+      },
+      "apCost": "AP {{count}}",
+      "input": "투입량",
+      "manaSpent": "소모 마력",
+      "expectedTransfer": "예상 전달",
+      "affectionNote": "친밀도",
+      "riskHint": "투입량이 높을수록 대실패 피해가 커진다.",
+      "insufficientAp": "행동력 부족",
+      "confirm": "공급 개시",
+      "skip": "건너뛰기"
+    },
+    "memoir": {
+      "title": "성배전쟁 기록서 ── 제6차",
+      "master": "마스터",
+      "servant": "서번트",
+      "relationship": "관계",
+      "fate": "운명점",
+      "fateValue": "{{setting}}설정 {{used}}사용",
+      "result": "결과",
+      "resultDay": "{{day}}일차",
+      "rollStats": "판정 통계",
+      "rollTotal": "총 판정",
+      "rollCrits": "대성공",
+      "rollFumbles": "대실패",
+      "rollLuckSaves": "행운 발동",
+      "noFateUsed": "── 운명에 기대지 않았다.",
+      "copyText": "기록 복사",
+      "restart": "새로운 전쟁",
+      "defaultMaster": "이름 없는 마스터",
+      "outcome": {
+        "victory": "우승",
+        "defeat": "탈락",
+        "unfinished": "미완"
+      }
+    }
   },
-  "narrative": {
-    "nightHeader": "{{day}}일차 밤",
-    "quietNight": "후유키 시에 고요한 밤이 찾아왔다.",
-    "eliminated": "{{name}}(이)가 소멸했다.",
-    "npSealUse": "{{name}}(이)가 영주로써 보구 '{{np}}'를 사용한다!",
-    "sealBoost": "{{name}}의 마스터가 영주를 사용한다! 전투력이 상승!",
-    "ambushSuccess": "{{name}}의 기습이 성공했다! (은신 {{rank}})",
-    "ambushFail": "{{name}}의 기습이 간파되었다.",
-    "detectedPenalty": "{{name}}(이)가 은신 발각 페널티를 받았다.",
-    "skillFallback": "{{name}}의 스킬이 발동했다.",
-    "enemySealEscape": "{{name}}의 마스터가 영주를 사용했다! 강제 전이 — {{name}}(이)가 전장에서 이탈한다!",
-    "enemyEscaped": "{{name}}(이)가 전장에서 이탈했다.",
-    "betrayalDefeat1": "{{name}}에게 배신당하고 말았다. 피로 물들여진 당신을 두고 {{name}}은(는) 어딘가로 사라졌다.",
-    "betrayalDefeat2": "{{name}}의 칼날이 마스터를 관통한다. 계약은 파기되었다. {{name}}은(는) 한 마디의 말도 없이 등을 돌렸다.",
-    "betrayalDefeat3": "{{name}}은(는) 마스터의 영주마저 뜯어낸 채 전장을 떠났다. 차가운 밤바람만이 쓰러진 당신 위를 지나간다.",
-    "spiritCoreDestroyed": "{{name}}의 영핵이 파괴되었다. 퇴거가 진행된다...",
-    "defeat": "패배...",
-    "betrayalKillingIntent": "{{name}}의 살기가 마스터를 향하고 있다.",
-    "betrayalRefusal": "{{name}}은(는) 더 이상 마스터의 명령에 따를 생각이 없는 것 같다."
+  "segment": {
+    "day": "낮",
+    "night": "밤"
   },
-  "affectionNoChange": "(호감도 변화 없음)",
-  "tileNames": {
-    "ryuudou": "류도사",
-    "miyama": "미야마 주택가",
-    "school": "학교",
-    "forest": "숲",
-    "bridge": "후유키 대교",
-    "downtown": "시가지",
-    "port": "항구",
-    "church": "교회",
-    "park": "강변공원"
-  },
-  "betrayal": {
-    "title": "서번트가 배신을 시도하고 있다!",
-    "useSeal": "영주로 서번트를 제어한다 (영주 1획)",
-    "accept": "그대로 당한다...",
-    "noSeals": "영주가 없다..."
+  "game": {
+    "header": {
+      "day": "{{day}} / {{max}}일차",
+      "ap": "AP {{ap}}/{{max}}"
+    },
+    "script": {
+      "skipAll": "건너뛰기"
+    },
+    "error": {
+      "noPlayer": "진영 정보를 찾을 수 없습니다."
+    },
+    "intro": {
+      "l1": "후유키 시. 60년을 기다린 성배가 다시 내려왔다.",
+      "l2": "일곱의 마스터, 일곱 기의 서번트. 끝까지 남는 것은 하나뿐이다.",
+      "l3": "열나흘. 그 안에서 살아남아라.",
+      "begin": "「시작한다」"
+    },
+    "move": {
+      "title": "이동",
+      "servant": "서번트",
+      "master": "마스터",
+      "current": "현재 위치 — {{node}}"
+    },
+    "actions": {
+      "title": "행동",
+      "scout": "조사",
+      "occupyLeyline": "영맥 점거",
+      "research": "문헌조사",
+      "researchTarget": "조사 대상",
+      "unknownTarget": "미지의 진영 {{n}}",
+      "workshopFortify": "공방 강화",
+      "ambush": "매복",
+      "territory": "진지 설치",
+      "supply": "마력 공급"
+    },
+    "endSegment": {
+      "day": "이 낮을 마친다",
+      "night": "이 밤을 마친다"
+    },
+    "encounter": {
+      "title": "조우",
+      "kind": {
+        "mutual": "서로를 발견했다",
+        "playerDetects": "이쪽이 먼저 발견했다",
+        "enemyDetects": "발견당했다"
+      },
+      "pickDistance": "초기 간합 선택",
+      "fight": "「맞선다」",
+      "flee": "「피한다」",
+      "cannotFlee": "피할 수 없다",
+      "continue": "계속한다"
+    },
+    "behead": {
+      "title": "참수 위기",
+      "body": "적 서번트가 마스터 앞에 섰다. 영주를 태워 서번트를 부를 것인가.",
+      "useSeal": "영주를 사용한다",
+      "refuse": "영주를 아낀다"
+    },
+    "betrayal": {
+      "title": "계약 파탄",
+      "body": "서번트가 계약을 끊으려 한다. 영주로 억누를 것인가.",
+      "useSeal": "영주로 억누른다",
+      "accept": "받아들인다"
+    },
+    "seals": {
+      "remaining": "영주 {{count}}획"
+    },
+    "nightEnd": {
+      "title": "{{day}}일차 밤이 저문다",
+      "quiet": "고요한 밤이었다.",
+      "dawn": "「날이 밝는다」"
+    },
+    "wish": {
+      "title": "성배에 바라는 것",
+      "body": "성배는 눈앞에 있다. 무엇을 빌 것인가.",
+      "placeholder": "소원을 적는다…",
+      "confirm": "소원을 확정한다"
+    },
+    "over": {
+      "days": "{{day}}일차에 막을 내렸다.",
+      "openMemoir": "기록서 보기",
+      "newWar": "새로운 전쟁"
+    }
   }
 }

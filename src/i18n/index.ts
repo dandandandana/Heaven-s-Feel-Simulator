@@ -14,15 +14,12 @@ const koreanParticlePostProcessor = {
 
 import koCommon from "./locales/ko/common.json";
 import koIncantation from "./locales/ko/incantation.json";
-import koSimulation from "./locales/ko/simulation.json";
 import koTrpg from "./locales/ko/trpg.json";
 import enCommon from "./locales/en/common.json";
 import enIncantation from "./locales/en/incantation.json";
-import enSimulation from "./locales/en/simulation.json";
 import enTrpg from "./locales/en/trpg.json";
 import jaCommon from "./locales/ja/common.json";
 import jaIncantation from "./locales/ja/incantation.json";
-import jaSimulation from "./locales/ja/simulation.json";
 import jaTrpg from "./locales/ja/trpg.json";
 
 function detectLanguage(): string {
@@ -37,12 +34,14 @@ function detectLanguage(): string {
 i18n.use(koreanParticlePostProcessor).use(initReactI18next).init({
   lng: detectLanguage(),
   fallbackLng: "ko",
-  ns: ["common", "incantation", "simulation", "trpg"],
+  // R1: 구 자동 전쟁시뮬 모드 폐기와 함께 "simulation" 네임스페이스도 제거했다.
+  // "incantation"(소환 영창 8행)은 아직 렌더되는 곳이 없지만 소환 연출용 콘텐츠라 남겨둔다.
+  ns: ["common", "incantation", "trpg"],
   defaultNS: "common",
   resources: {
-    ko: { common: koCommon, incantation: koIncantation, simulation: koSimulation, trpg: koTrpg },
-    en: { common: enCommon, incantation: enIncantation, simulation: enSimulation, trpg: enTrpg },
-    ja: { common: jaCommon, incantation: jaIncantation, simulation: jaSimulation, trpg: jaTrpg },
+    ko: { common: koCommon, incantation: koIncantation, trpg: koTrpg },
+    en: { common: enCommon, incantation: enIncantation, trpg: enTrpg },
+    ja: { common: jaCommon, incantation: jaIncantation, trpg: jaTrpg },
   },
   interpolation: { escapeValue: false },
   postProcess: ["koreanParticles"],

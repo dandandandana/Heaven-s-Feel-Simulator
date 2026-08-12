@@ -1,10 +1,15 @@
 {
-  "start": {
-    "subtitle": "성배전쟁 시뮬레이터",
-    "joinWar": "성배전쟁 참전",
-    "catalystSummon": "촉매소환",
-    "rankings": "랭킹",
-    "designatedSummon": "7인 지정 소환"
+  "summon": {
+    "overline": "Heaven's Feel Simulator",
+    "title": "제6차 성배전쟁",
+    "noCatalystTitle": "영령 소환",
+    "noCatalystDesc": "무촉매 — 운명이 이끄는 대로 영령을 부른다",
+    "catalystTitle": "촉매 소환",
+    "catalystDesc": "촉매를 바쳐 원하는 영령을 지정한다",
+    "fateLabel": "운명점",
+    "fateCaption": "운명을 비트는 힘. 낮출수록 명예로운 기록이 된다.",
+    "continue": "이어하기",
+    "continueComingSoon": "준비 중입니다"
   },
   "gacha": {
     "skip": "SKIP →",
@@ -13,116 +18,10 @@
     "noblePhantasm": "보구",
     "clickToDashboard": "클릭하여 전쟁 대시보드로 →"
   },
-  "card": {
-    "stats": {
-      "strength": "근력",
-      "endurance": "내구",
-      "agility": "민첩",
-      "mana": "마력",
-      "luck": "행운",
-      "np": "보구"
-    },
-    "expand": "▼ 상세 보기",
-    "collapse": "▲ 접기",
-    "noblePhantasm": "보구",
-    "classSkills": "클래스 스킬",
-    "personalSkills": "보유 스킬",
-    "profile": "프로필"
-  },
-  "dashboard": {
-    "title": "제6차 성배전쟁",
-    "summoned": "7기의 서번트가 소환되었습니다",
-    "grailError": "⚠ 성배 오류 — {{name}}({{class}}) 난입",
-    "myServant": "MY SERVANT",
-    "enemyServants": "Enemy Servants",
-    "closeWinRate": "승률 닫기",
-    "calcWinRate": "승률 계산",
-    "predictedWinRate": "예측 승률",
-    "winRateDesc": "스탯 합산 기반 Elo 승률 (E=3 ~ EX=8, +=+0.5)",
-    "winRateWarning": "EX는 측정불가를 의미하나 계산 편의상 8점으로 책정돼 오류가 있을 수 있음",
-    "myStatTotal": "내 서번트 스탯 합계:",
-    "overallWinRate": "성배전쟁 우승 확률 (전원 격파)",
-    "casterNote": "💡 <highlight>참고:</highlight> Caster 클래스는 Saber/Lancer/Archer의 <blue>대마력</blue> 클래스 스킬에 의해 마술 공격이 약화될 수 있습니다.",
-    "startWar": "자동 전투 참전",
-    "reroll": "다시 소환",
-    "goHome": "메인으로",
-    "rankings": "랭킹"
-  },
-  "simulation": {
-    "warEnd": "성배전쟁 종결",
-    "nightDay": "제{{day}}일차 밤",
-    "survivors": "생존자: {{alive}}기 / {{total}}기",
-    "intent": "행동 의도",
-    "battleResult": "교전 결과",
-    "nothingHappened": "아무 일도 일어나지 않았다...",
-    "drawBothSurvive": "→ 무승부 (양쪽 생존)",
-    "victory": "→ {{name}} 승리",
-    "eliminated": "탈락: {{names}}",
-    "tips": "참고",
-    "tipHuntGuard": "⚔️ <gray>사냥</gray> vs 🛡 <gray2>경계</gray2>: 경계 측 승률 +10%",
-    "tipPresenceConcealment": "🗡 <gray>기척 차단</gray>: 어새신이 사냥 시 기척 차단 랭크에 비례해 기습 판정 (성공 시 승률 +20%)",
-    "tipAntiMagic": "🛡 <gray>대 마력</gray>: 3기사(세이버/랜서/아쳐) 캐스터 상대 시 랭크에 비례해 승률 보정",
-    "tipToolMaking": "📖 <gray>도구작성/진지작성</gray>: 캐스터의 대 마력 방어 — 랭크 차이로 보정량 결정",
-    "warLog": "전쟁 기록 ({{days}}일차)",
-    "draw": "무승부",
-    "grailObtained": "성배 획득",
-    "congratsWish": "축하합니다! 성배에 빌 소원은?",
-    "wishPlaceholder": "소원을 입력하세요...",
-    "makeWish": "소원 빌기",
-    "warVictory": "성배전쟁 승리",
-    "victoryMessage": "{{name}}({{class}})가 {{days}}일차에 성배를 획득했습니다",
-    "wishInscribed": "성배에 새겨진 소원",
-    "defeat": "패배",
-    "defeatMessage": "{{name}}({{class}})가 {{day}}일차에 탈락했습니다",
-    "warWinner": "성배전쟁의 승자:",
-    "watermark": "성배전쟁 시뮬레이터 | Holy Grail War Simulator",
-    "saveImage": "이미지 저장",
-    "shareTwitter": "X(Twitter) 공유",
-    "shareInstagram": "Instagram 공유",
-    "nextNight": "다음 밤 →",
-    "autoProgress": "자동 진행",
-    "restart": "다시 시뮬레이션",
-    "backToDashboard": "대시보드로",
-    "rankings": "랭킹",
-    "imageFailed": "이미지 생성에 실패했습니다.",
-    "imageDownloaded": "이미지가 저장되었습니다. 인스타그램 앱에서 직접 업로드해주세요.",
-    "shareTitle": "성배전쟁 시뮬레이터",
-    "shareWin": "🏆 성배전쟁 승리! {{name}}({{class}}) #성배전쟁시뮬레이터",
-    "shareLose": "⚰️ 성배전쟁 패배... {{name}}({{class}}) #성배전쟁시뮬레이터",
-    "shareWinFull": "🏆 성배전쟁 승리! {{name}}({{class}})가 {{days}}일차에 성배를 획득했습니다.\n소원: \"{{wish}}\"\n\n#성배전쟁시뮬레이터 #FateGO",
-    "shareLoseFull": "⚰️ 성배전쟁 패배... {{name}}({{class}})가 {{day}}일차에 탈락했습니다.\n\n#성배전쟁시뮬레이터 #FateGO"
-  },
-  "intent": {
-    "hunt": "사냥",
-    "guard": "경계",
-    "hide": "은신"
-  },
   "catalyst": {
     "title": "촉매소환",
     "searchPlaceholder": "서번트 이름 검색...",
     "all": "전체",
     "noResults": "검색 결과 없음"
-  },
-  "designated": {
-    "title": "지정 소환",
-    "myServant": "내 서번트",
-    "enemyServants": "적 서번트",
-    "enemy": "적",
-    "selectPlayer": "내 서번트를 선택하세요",
-    "selectEnemy": "적 서번트 {{remaining}}기 선택",
-    "confirm": "소환 확정",
-    "preset4th": "4차 성배전쟁",
-    "preset5th": "5차 성배전쟁"
-  },
-  "ranking": {
-    "back": "← 돌아가기",
-    "title": "RANKINGS",
-    "totalWars": "{{count}}전",
-    "winner": "우승 랭킹",
-    "summon": "소환 랭킹",
-    "catalystRanking": "촉매 소환 랭킹",
-    "count": "{{count}}회",
-    "loading": "불러오는 중...",
-    "noData": "아직 데이터가 없습니다"
   }
 }

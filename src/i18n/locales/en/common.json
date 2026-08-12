@@ -1,10 +1,15 @@
 {
-  "start": {
-    "subtitle": "Holy Grail War Simulator",
-    "joinWar": "Join the War",
-    "catalystSummon": "Catalyst Summon",
-    "rankings": "Rankings",
-    "designatedSummon": "Designated Summon"
+  "summon": {
+    "overline": "Heaven's Feel Simulator",
+    "title": "제6차 성배전쟁",
+    "noCatalystTitle": "영령 소환",
+    "noCatalystDesc": "무촉매 — 운명이 이끄는 대로 영령을 부른다",
+    "catalystTitle": "촉매 소환",
+    "catalystDesc": "촉매를 바쳐 원하는 영령을 지정한다",
+    "fateLabel": "운명점",
+    "fateCaption": "운명을 비트는 힘. 낮출수록 명예로운 기록이 된다.",
+    "continue": "이어하기",
+    "continueComingSoon": "준비 중입니다"
   },
   "gacha": {
     "skip": "SKIP →",
@@ -13,116 +18,10 @@
     "noblePhantasm": "Noble Phantasm",
     "clickToDashboard": "Click to proceed to War Dashboard →"
   },
-  "card": {
-    "stats": {
-      "strength": "STR",
-      "endurance": "END",
-      "agility": "AGI",
-      "mana": "MAN",
-      "luck": "LCK",
-      "np": "NP"
-    },
-    "expand": "▼ Details",
-    "collapse": "▲ Collapse",
-    "noblePhantasm": "Noble Phantasm",
-    "classSkills": "Class Skills",
-    "personalSkills": "Personal Skills",
-    "profile": "Profile"
-  },
-  "dashboard": {
-    "title": "The 6th Holy Grail War",
-    "summoned": "7 Servants have been summoned",
-    "grailError": "⚠ Grail Error — {{name}}({{class}}) has invaded",
-    "myServant": "MY SERVANT",
-    "enemyServants": "Enemy Servants",
-    "closeWinRate": "Close Win Rate",
-    "calcWinRate": "Calculate Win Rate",
-    "predictedWinRate": "Predicted Win Rate",
-    "winRateDesc": "Stat-based Elo win rate (E=3 ~ EX=8, +=+0.5)",
-    "winRateWarning": "EX means unmeasurable but is set to 8 for calculation; results may vary",
-    "myStatTotal": "My Servant stat total:",
-    "overallWinRate": "Holy Grail War win probability (defeat all)",
-    "casterNote": "💡 <highlight>Note:</highlight> Caster class may have magic attacks weakened by Saber/Lancer/Archer's <blue>Magic Resistance</blue> class skill.",
-    "startWar": "Start War",
-    "reroll": "Re-summon",
-    "goHome": "Main Menu",
-    "rankings": "Rankings"
-  },
-  "simulation": {
-    "warEnd": "Holy Grail War Concluded",
-    "nightDay": "Night {{day}}",
-    "survivors": "Survivors: {{alive}} / {{total}}",
-    "intent": "Action Intent",
-    "battleResult": "Battle Results",
-    "nothingHappened": "Nothing happened...",
-    "drawBothSurvive": "→ Draw (both survive)",
-    "victory": "→ {{name}} wins",
-    "eliminated": "Eliminated: {{names}}",
-    "tips": "Tips",
-    "tipHuntGuard": "⚔️ <gray>Hunt</gray> vs 🛡 <gray2>Guard</gray2>: Guard side +10% win rate",
-    "tipPresenceConcealment": "🗡 <gray>Presence Concealment</gray>: Assassin hunting triggers ambush check based on rank (success: +20% win rate)",
-    "tipAntiMagic": "🛡 <gray>Magic Resistance</gray>: Three Knights (Saber/Lancer/Archer) get win rate bonus vs Caster based on rank",
-    "tipToolMaking": "📖 <gray>Item Construction/Territory Creation</gray>: Caster's defense vs Magic Resistance — bonus determined by rank difference",
-    "warLog": "War Log (Day {{days}})",
-    "draw": "Draw",
-    "grailObtained": "Grail Obtained",
-    "congratsWish": "Congratulations! What is your wish upon the Grail?",
-    "wishPlaceholder": "Enter your wish...",
-    "makeWish": "Make a Wish",
-    "warVictory": "Holy Grail War Victory",
-    "victoryMessage": "{{name}}({{class}}) obtained the Grail on Day {{days}}",
-    "wishInscribed": "Wish inscribed upon the Grail",
-    "defeat": "Defeat",
-    "defeatMessage": "{{name}}({{class}}) was eliminated on Day {{day}}",
-    "warWinner": "Winner of the Holy Grail War:",
-    "watermark": "Holy Grail War Simulator",
-    "saveImage": "Save Image",
-    "shareTwitter": "Share on X(Twitter)",
-    "shareInstagram": "Share on Instagram",
-    "nextNight": "Next Night →",
-    "autoProgress": "Auto Progress",
-    "restart": "Re-simulate",
-    "backToDashboard": "Dashboard",
-    "rankings": "Rankings",
-    "imageFailed": "Failed to generate image.",
-    "imageDownloaded": "Image saved. Please upload directly from the Instagram app.",
-    "shareTitle": "Holy Grail War Simulator",
-    "shareWin": "🏆 Holy Grail War Victory! {{name}}({{class}}) #HolyGrailWarSimulator",
-    "shareLose": "⚰️ Holy Grail War Defeat... {{name}}({{class}}) #HolyGrailWarSimulator",
-    "shareWinFull": "🏆 Holy Grail War Victory! {{name}}({{class}}) obtained the Grail on Day {{days}}.\nWish: \"{{wish}}\"\n\n#HolyGrailWarSimulator #FateGO",
-    "shareLoseFull": "⚰️ Holy Grail War Defeat... {{name}}({{class}}) was eliminated on Day {{day}}.\n\n#HolyGrailWarSimulator #FateGO"
-  },
-  "intent": {
-    "hunt": "Hunt",
-    "guard": "Guard",
-    "hide": "Hide"
-  },
   "catalyst": {
     "title": "Catalyst Summon",
     "searchPlaceholder": "Search servant name...",
     "all": "All",
     "noResults": "No results found"
-  },
-  "designated": {
-    "title": "Designated Summon",
-    "myServant": "My Servant",
-    "enemyServants": "Enemy Servants",
-    "enemy": "Enemy",
-    "selectPlayer": "Select your Servant",
-    "selectEnemy": "Select {{remaining}} more",
-    "confirm": "Confirm Summon",
-    "preset4th": "4th Holy Grail War",
-    "preset5th": "5th Holy Grail War"
-  },
-  "ranking": {
-    "back": "← Back",
-    "title": "RANKINGS",
-    "totalWars": "{{count}} wars",
-    "winner": "Winner Rankings",
-    "summon": "Summon Rankings",
-    "catalystRanking": "Catalyst Summon Rankings",
-    "count": "{{count}}x",
-    "loading": "Loading...",
-    "noData": "No data yet"
   }
 }

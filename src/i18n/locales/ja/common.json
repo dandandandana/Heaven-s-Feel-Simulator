@@ -1,10 +1,15 @@
 {
-  "start": {
-    "subtitle": "聖杯戦争シミュレーター",
-    "joinWar": "聖杯戦争参戦",
-    "catalystSummon": "触媒召喚",
-    "rankings": "ランキング",
-    "designatedSummon": "指定召喚"
+  "summon": {
+    "overline": "Heaven's Feel Simulator",
+    "title": "제6차 성배전쟁",
+    "noCatalystTitle": "영령 소환",
+    "noCatalystDesc": "무촉매 — 운명이 이끄는 대로 영령을 부른다",
+    "catalystTitle": "촉매 소환",
+    "catalystDesc": "촉매를 바쳐 원하는 영령을 지정한다",
+    "fateLabel": "운명점",
+    "fateCaption": "운명을 비트는 힘. 낮출수록 명예로운 기록이 된다.",
+    "continue": "이어하기",
+    "continueComingSoon": "준비 중입니다"
   },
   "gacha": {
     "skip": "SKIP →",
@@ -13,116 +18,10 @@
     "noblePhantasm": "宝具",
     "clickToDashboard": "クリックして戦争ダッシュボードへ →"
   },
-  "card": {
-    "stats": {
-      "strength": "筋力",
-      "endurance": "耐久",
-      "agility": "敏捷",
-      "mana": "魔力",
-      "luck": "幸運",
-      "np": "宝具"
-    },
-    "expand": "▼ 詳細表示",
-    "collapse": "▲ 閉じる",
-    "noblePhantasm": "宝具",
-    "classSkills": "クラススキル",
-    "personalSkills": "保有スキル",
-    "profile": "プロフィール"
-  },
-  "dashboard": {
-    "title": "第6次聖杯戦争",
-    "summoned": "7騎のサーヴァントが召喚されました",
-    "grailError": "⚠ 聖杯エラー — {{name}}({{class}}) 乱入",
-    "myServant": "MY SERVANT",
-    "enemyServants": "Enemy Servants",
-    "closeWinRate": "勝率を閉じる",
-    "calcWinRate": "勝率計算",
-    "predictedWinRate": "予測勝率",
-    "winRateDesc": "ステータス合算基準Elo勝率 (E=3 ~ EX=8, +=+0.5)",
-    "winRateWarning": "EXは測定不能を意味するが計算上8点として設定、誤差が生じる可能性あり",
-    "myStatTotal": "マイサーヴァントステータス合計:",
-    "overallWinRate": "聖杯戦争優勝確率 (全員撃破)",
-    "casterNote": "💡 <highlight>参考:</highlight> キャスタークラスはセイバー/ランサー/アーチャーの<blue>対魔力</blue>クラススキルにより魔術攻撃が弱化される可能性があります。",
-    "startWar": "戦争開始",
-    "reroll": "再召喚",
-    "goHome": "メインへ",
-    "rankings": "ランキング"
-  },
-  "simulation": {
-    "warEnd": "聖杯戦争終結",
-    "nightDay": "第{{day}}日目 夜",
-    "survivors": "生存者: {{alive}}騎 / {{total}}騎",
-    "intent": "行動意図",
-    "battleResult": "交戦結果",
-    "nothingHappened": "何も起こらなかった...",
-    "drawBothSurvive": "→ 引き分け (両者生存)",
-    "victory": "→ {{name}} 勝利",
-    "eliminated": "脱落: {{names}}",
-    "tips": "参考",
-    "tipHuntGuard": "⚔️ <gray>狩り</gray> vs 🛡 <gray2>警戒</gray2>: 警戒側勝率+10%",
-    "tipPresenceConcealment": "🗡 <gray>気配遮断</gray>: アサシンが狩り時、気配遮断ランクに比例して奇襲判定 (成功時勝率+20%)",
-    "tipAntiMagic": "🛡 <gray>対魔力</gray>: 三騎士(セイバー/ランサー/アーチャー)がキャスター相手時ランクに比例して勝率補正",
-    "tipToolMaking": "📖 <gray>道具作成/陣地作成</gray>: キャスターの対魔力防御 — ランク差で補正量決定",
-    "warLog": "戦争記録 ({{days}}日目)",
-    "draw": "引き分け",
-    "grailObtained": "聖杯獲得",
-    "congratsWish": "おめでとうございます！聖杯に願う望みは？",
-    "wishPlaceholder": "望みを入力してください...",
-    "makeWish": "願いを唱える",
-    "warVictory": "聖杯戦争勝利",
-    "victoryMessage": "{{name}}({{class}})が{{days}}日目に聖杯を獲得しました",
-    "wishInscribed": "聖杯に刻まれた願い",
-    "defeat": "敗北",
-    "defeatMessage": "{{name}}({{class}})が{{day}}日目に脱落しました",
-    "warWinner": "聖杯戦争の勝者:",
-    "watermark": "聖杯戦争シミュレーター | Holy Grail War Simulator",
-    "saveImage": "画像保存",
-    "shareTwitter": "X(Twitter)で共有",
-    "shareInstagram": "Instagramで共有",
-    "nextNight": "次の夜 →",
-    "autoProgress": "自動進行",
-    "restart": "再シミュレーション",
-    "backToDashboard": "ダッシュボードへ",
-    "rankings": "ランキング",
-    "imageFailed": "画像の生成に失敗しました。",
-    "imageDownloaded": "画像が保存されました。Instagramアプリから直接アップロードしてください。",
-    "shareTitle": "聖杯戦争シミュレーター",
-    "shareWin": "🏆 聖杯戦争勝利！ {{name}}({{class}}) #聖杯戦争シミュレーター",
-    "shareLose": "⚰️ 聖杯戦争敗北... {{name}}({{class}}) #聖杯戦争シミュレーター",
-    "shareWinFull": "🏆 聖杯戦争勝利！ {{name}}({{class}})が{{days}}日目に聖杯を獲得しました。\n願い: \"{{wish}}\"\n\n#聖杯戦争シミュレーター #FateGO",
-    "shareLoseFull": "⚰️ 聖杯戦争敗北... {{name}}({{class}})が{{day}}日目に脱落しました。\n\n#聖杯戦争シミュレーター #FateGO"
-  },
-  "intent": {
-    "hunt": "狩り",
-    "guard": "警戒",
-    "hide": "隠遁"
-  },
   "catalyst": {
     "title": "触媒召喚",
     "searchPlaceholder": "サーヴァント名検索...",
     "all": "全て",
     "noResults": "検索結果なし"
-  },
-  "designated": {
-    "title": "指定召喚",
-    "myServant": "マイサーヴァント",
-    "enemyServants": "敵サーヴァント",
-    "enemy": "敵",
-    "selectPlayer": "自分のサーヴァントを選択",
-    "selectEnemy": "残り{{remaining}}騎を選択",
-    "confirm": "召喚確定",
-    "preset4th": "第四次聖杯戦争",
-    "preset5th": "第五次聖杯戦争"
-  },
-  "ranking": {
-    "back": "← 戻る",
-    "title": "RANKINGS",
-    "totalWars": "{{count}}戦",
-    "winner": "優勝ランキング",
-    "summon": "召喚ランキング",
-    "catalystRanking": "触媒召喚ランキング",
-    "count": "{{count}}回",
-    "loading": "読み込み中...",
-    "noData": "まだデータがありません"
   }
 }

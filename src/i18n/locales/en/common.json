@@ -1,5 +1,8 @@
 {
   "start": {
+    "editor": "Custom Servants",
+    "includeCustom": "Include custom Servants in random summons",
+    "custom": "Custom",
     "subtitle": "Holy Grail War Simulator",
     "joinWar": "Join the War",
     "catalystSummon": "Catalyst Summon",
@@ -49,6 +52,7 @@
     "rankings": "Rankings"
   },
   "simulation": {
+    "localWar": "Local simulation · Excluded from public rankings",
     "warEnd": "Holy Grail War Concluded",
     "nightDay": "Night {{day}}",
     "survivors": "Survivors: {{alive}} / {{total}}",
@@ -115,6 +119,7 @@
     "preset5th": "5th Holy Grail War"
   },
   "ranking": {
+    "offline": "Public rankings are not connected on this installation.",
     "back": "← Back",
     "title": "RANKINGS",
     "totalWars": "{{count}} wars",

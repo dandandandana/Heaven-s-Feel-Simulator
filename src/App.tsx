@@ -12,9 +12,15 @@ import TRPGGame from "./components/trpg/TRPGGame";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import { ServantDataProvider } from "./contexts/ServantDataContext";
 import type { Servant } from "./data/types";
+import { isCustomServant, useCustomServants } from "./data/customServants";
+import ServantEditor from "./components/ServantEditor";
+
+const officialOnly: Servant[] = [];
 
 export default function App() {
-  const { phase, war, startWar, designatedSummon, startWarForTRPG, gachaComplete, skipToBoard, reroll, goHome, startSimulation, startTRPG, backToDashboard, goToRankings, backFromRankings } = useGrailWar();
+  const { servants: customServants } = useCustomServants();
+  const [includeCustom, setIncludeCustom] = useState(false);
+  const { phase, war, modified, modifyServant, resetModifications, openEditor, startWar, designatedSummon, startWarForTRPG, gachaComplete, skipToBoard, reroll, goHome, startSimulation, startTRPG, backToDashboard, goToRankings, backFromRankings } = useGrailWar(includeCustom ? customServants : officialOnly);
   const [showCatalyst, setShowCatalyst] = useState(false);
   const [showDesignated, setShowDesignated] = useState(false);
 
@@ -29,7 +35,7 @@ export default function App() {
   };
 
   return (
-    <ServantDataProvider>
+    <ServantDataProvider customServants={customServants}>
       <AnimatePresence mode="wait">
         {phase === "start" && (
           <StartScreen
@@ -39,8 +45,13 @@ export default function App() {
             onDesignated={() => setShowDesignated(true)}
             onStartTRPG={startWarForTRPG}
             onRankings={goToRankings}
+            onEditor={openEditor}
+            hasCustom={customServants.length > 0}
+            includeCustom={includeCustom}
+            onIncludeCustom={setIncludeCustom}
           />
         )}
+        {phase === "editor" && <ServantEditor key="editor" onBack={goHome} />}
         {phase === "rankings" && (
           <RankingPage key="rankings" onBack={backFromRankings} />
         )}
@@ -48,6 +59,9 @@ export default function App() {
           <WarDashboard
             key="dashboard"
             war={war}
+            modified={modified}
+            onModify={modifyServant}
+            onResetModifications={resetModifications}
             onReroll={reroll}
             onCatalyst={() => setShowCatalyst(true)}
             onHome={goHome}
@@ -63,6 +77,7 @@ export default function App() {
             playerServant={war.playerServant}
             summonType={war.summonType}
             catalyst={war.catalyst}
+            localWar={modified || war.participants.some(s => isCustomServant(s.id)) || Boolean(war.catalyst && isCustomServant(war.catalyst.id))}
             onClose={backToDashboard}
             onRankings={goToRankings}
           />

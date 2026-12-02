@@ -78,7 +78,7 @@ export default function RankingPage({ onBack }: Props) {
   const { servants, byId } = useServantData();
   const [tab, setTab] = useState<Tab>("winner");
   const [data, setData] = useState<Record<Tab, RankEntry[]>>({ winner: [], summon: [], catalyst: [] });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   const [totalWars, setTotalWars] = useState<number | null>(null);
   const [historicalIds, setHistoricalIds] = useState<Map<string, number>>();
   const isChinese = i18n.language === "zh-CN";
@@ -120,6 +120,7 @@ export default function RankingPage({ onBack }: Props) {
 
   useEffect(() => {
     async function fetchAll() {
+      if (!supabase) return;
       setLoading(true);
 
       const [countRes, winnerRes, summonRes, catalystRes] = await Promise.all([
@@ -215,7 +216,7 @@ export default function RankingPage({ onBack }: Props) {
         {loading ? (
           <div className="text-center text-gray-500 py-16 text-sm">{t("ranking.loading")}</div>
         ) : entries.length === 0 ? (
-          <div className="text-center text-gray-600 py-16 text-sm">{t("ranking.noData")}</div>
+          <div className="text-center text-gray-600 py-16 text-sm">{t(supabase ? "ranking.noData" : "ranking.offline")}</div>
         ) : (
           <div>
             {(() => {

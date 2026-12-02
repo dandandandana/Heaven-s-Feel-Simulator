@@ -1,5 +1,8 @@
 {
   "start": {
+    "editor": "창작 서번트",
+    "includeCustom": "무작위 소환에 창작 서번트 포함",
+    "custom": "창작",
     "subtitle": "성배전쟁 시뮬레이터",
     "joinWar": "성배전쟁 참전",
     "catalystSummon": "촉매소환",
@@ -49,6 +52,7 @@
     "rankings": "랭킹"
   },
   "simulation": {
+    "localWar": "로컬 모의전 · 공개 랭킹 집계 제외",
     "warEnd": "성배전쟁 종결",
     "nightDay": "제{{day}}일차 밤",
     "survivors": "생존자: {{alive}}기 / {{total}}기",
@@ -115,6 +119,7 @@
     "preset5th": "5차 성배전쟁"
   },
   "ranking": {
+    "offline": "공개 랭킹에 연결되어 있지 않습니다.",
     "back": "← 돌아가기",
     "title": "RANKINGS",
     "totalWars": "{{count}}전",

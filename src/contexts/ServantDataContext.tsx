@@ -5,6 +5,7 @@ import type { Servant } from "../data/types";
 import { OriginalServantContext } from "./originalServant";
 import defaultServants, { filterServants } from "../data/servants";
 import { getChineseServant } from "../data/zhServants";
+import { isCustomServant } from "../data/customServants";
 
 interface ServantDataContextType {
   servants: Servant[];
@@ -29,7 +30,19 @@ export function useServantData() {
 /** Resolves any Servant object to its current-language version by ID */
 export function useServantResolver() {
   const { byId } = useServantData();
-  return useCallback((s: Servant): Servant => byId.get(s.id) ?? s, [byId]);
+  return useCallback((servant: Servant): Servant => {
+    if (isCustomServant(servant.id)) return servant;
+    const localized = byId.get(servant.id);
+    if (!localized) return servant;
+    if (!servant.modifiedStats && !servant.modifiedNoblePhantasmRank) return localized;
+    return {
+      ...localized,
+      stats: servant.stats,
+      noblePhantasm: { ...localized.noblePhantasm, rank: servant.noblePhantasm.rank },
+      modifiedStats: servant.modifiedStats,
+      modifiedNoblePhantasmRank: servant.modifiedNoblePhantasmRank,
+    };
+  }, [byId]);
 }
 
 async function loadServants(lang: "en" | "ja"): Promise<Servant[]> {
@@ -43,7 +56,7 @@ async function loadServants(lang: "en" | "ja"): Promise<Servant[]> {
   }
 }
 
-export function ServantDataProvider({ children }: { children: ReactNode }) {
+export function ServantDataProvider({ children, customServants }: { children: ReactNode; customServants: Servant[] }) {
   const { i18n } = useTranslation();
   const lang = i18n.language;
   const [englishServants, setEnglishServants] = useState<Servant[]>();
@@ -73,7 +86,8 @@ export function ServantDataProvider({ children }: { children: ReactNode }) {
     const currentIds = new Set(originalPool.map((s) => s.id));
     return japaneseServants?.filter((s) => !currentIds.has(s.id)) ?? [];
   }, [japaneseServants, originalPool]);
-  const servants = lang === "zh-CN" ? chineseServants : originalPool;
+  const servants = useMemo(() => [...customServants, ...(lang === "zh-CN" ? chineseServants : originalPool)],
+    [customServants, lang, originalPool]);
   const jaOnlyServants = useMemo(() => lang === "zh-CN"
     ? originalJaOnlyServants.map(getChineseServant)
     : originalJaOnlyServants, [lang, originalJaOnlyServants]);

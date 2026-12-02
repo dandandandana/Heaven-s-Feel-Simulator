@@ -25,6 +25,8 @@ export interface Servant {
     luck: StatRank;
     np: StatRank;
   };
+  modifiedStats?: boolean;
+  modifiedNoblePhantasmRank?: boolean;
   classSkills: SkillEntry[];
   personalSkills: SkillEntry[];
   noblePhantasm: {
@@ -92,7 +94,7 @@ export function statRankToScore(rank: StatRank): number | null {
   return value;
 }
 
-const STAT_KEYS = ["strength", "endurance", "agility", "mana", "luck", "np"] as const;
+export const STAT_KEYS = ["strength", "endurance", "agility", "mana", "luck", "np"] as const;
 
 // 예외 스탯 총합 오버라이드 (ID 기준)
 const SCORE_OVERRIDES: Record<number, number> = {
@@ -101,7 +103,7 @@ const SCORE_OVERRIDES: Record<number, number> = {
 };
 
 export function getServantTotalScore(servant: Servant): number {
-  if (SCORE_OVERRIDES[servant.id] !== undefined) {
+  if (!servant.modifiedStats && SCORE_OVERRIDES[servant.id] !== undefined) {
     return SCORE_OVERRIDES[servant.id];
   }
   let total = 0;

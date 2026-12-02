@@ -1,5 +1,7 @@
 import type { Servant, ServantClass } from "../data/types";
 import { getServantTotalScore, calcWinRate, statRankToScore } from "../data/types";
+import { isCustomServant } from "../data/customServants";
+import { getCustomSkillPrefixes } from "../i18n/skillKeys";
 import type { Intent, SkillEffect, CombatResult, SkillPrefixes } from "./types";
 import {
   AMBUSH_MAX_CHANCE, AMBUSH_WIN_BONUS, ANTI_MAGIC_MAX_BONUS,
@@ -12,7 +14,28 @@ const KNIGHT_CLASSES: ServantClass[] = ["Saber", "Lancer", "Archer"];
 
 // ─── 스킬 헬퍼 ───
 
+// Copied class skills may have a qualifier before or after their rank.
+const CUSTOM_SKILL_RANK = /^(?:\([^)]*\)|WITH[\p{L}\p{N}]+?)?([A-E](?:\+{1,3}|-)?|EX|\?|-)(?:\([^)]*\))?级?$/u;
+
+function findCustomClassSkillRank(servant: Servant, prefix: string): { rank: string; score: number } | null {
+  const normalize = (value: string) => value.normalize("NFKC").replace(/\s+/g, "").toUpperCase();
+  const aliases = getCustomSkillPrefixes(prefix).map(normalize);
+  for (const skill of servant.classSkills) {
+    const name = normalize(skill.name);
+    for (const alias of aliases) {
+      if (!name.startsWith(alias)) continue;
+      const suffix = name.slice(alias.length).replace(/^:/, "");
+      const rank = suffix ? suffix.match(CUSTOM_SKILL_RANK)?.[1] : "?";
+      if (!rank) continue;
+      const score = statRankToScore(rank);
+      if (score !== null) return { rank, score };
+    }
+  }
+  return null;
+}
+
 export function findClassSkillRank(servant: Servant, prefix: string): { rank: string; score: number } | null {
+  if (isCustomServant(servant.id)) return findCustomClassSkillRank(servant, prefix);
   for (const skill of servant.classSkills) {
     if (skill.name.startsWith(prefix)) {
       const rank = skill.name.replace(prefix, "").trim();
@@ -106,6 +129,16 @@ function applyVariance(winRateA: number): number {
   return Math.min(Math.max(winRateA + variance, 0.01), 0.99);
 }
 
+function getNoblePhantasmReleaseBonus(servant: Servant): number {
+  let rank = servant.stats.np;
+  if (servant.modifiedNoblePhantasmRank || isCustomServant(servant.id)) {
+    const configuredRank = servant.noblePhantasm.rank.normalize("NFKC");
+    if (configuredRank && configuredRank !== "?") rank = configuredRank;
+  }
+  const score = statRankToScore(rank) ?? 5;
+  return (score / 8) * 0.1 * NP_FULL_POWER_MULTIPLIER;
+}
+
 // ─── 전투 옵션 (TRPG 확장) ───
 
 export interface CombatOptions {
@@ -194,14 +227,12 @@ export function resolveCombat(
 
   // 보구 풀파워
   if (options.npFullPowerA) {
-    const npScore = statRankToScore(a.stats.np) ?? 5;
-    const npBonus = (npScore / 8) * 0.1 * NP_FULL_POWER_MULTIPLIER;
+    const npBonus = getNoblePhantasmReleaseBonus(a);
     winRateA = Math.min(winRateA + npBonus, 0.99);
     skillEffects.push({ key: "trpg:npFullPower", params: { name: a.name, np: a.noblePhantasm.name }, servantRefs: { name: a.id } });
   }
   if (options.npFullPowerB) {
-    const npScore = statRankToScore(b.stats.np) ?? 5;
-    const npBonus = (npScore / 8) * 0.1 * NP_FULL_POWER_MULTIPLIER;
+    const npBonus = getNoblePhantasmReleaseBonus(b);
     winRateA = Math.max(winRateA - npBonus, 0.01);
     skillEffects.push({ key: "trpg:npFullPower", params: { name: b.name, np: b.noblePhantasm.name }, servantRefs: { name: b.id } });
   }

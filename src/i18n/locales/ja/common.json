@@ -1,5 +1,8 @@
 {
   "start": {
+    "editor": "オリジナルサーヴァント",
+    "includeCustom": "ランダム召喚にオリジナルサーヴァントを含める",
+    "custom": "創作",
     "subtitle": "聖杯戦争シミュレーター",
     "joinWar": "聖杯戦争参戦",
     "catalystSummon": "触媒召喚",
@@ -49,6 +52,7 @@
     "rankings": "ランキング"
   },
   "simulation": {
+    "localWar": "ローカル模擬戦・公開ランキング集計対象外",
     "warEnd": "聖杯戦争終結",
     "nightDay": "第{{day}}日目 夜",
     "survivors": "生存者: {{alive}}騎 / {{total}}騎",
@@ -115,6 +119,7 @@
     "preset5th": "第五次聖杯戦争"
   },
   "ranking": {
+    "offline": "この環境では公開ランキングに接続していません。",
     "back": "← 戻る",
     "title": "RANKINGS",
     "totalWars": "{{count}}戦",

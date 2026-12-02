@@ -22,6 +22,7 @@ interface Props {
   playerServant: Servant;
   summonType: "random" | "catalyst";
   catalyst: Servant | null;
+  localWar: boolean;
   onClose: () => void;
   onRankings: () => void;
 }
@@ -72,7 +73,7 @@ async function captureElement(el: HTMLElement): Promise<Blob | null> {
   }
 }
 
-export default function WarSimulation({ participants, playerServant: rawPlayerServant, summonType, catalyst, onClose, onRankings }: Props) {
+export default function WarSimulation({ participants, playerServant: rawPlayerServant, summonType, catalyst, localWar, onClose, onRankings }: Props) {
   const { t, i18n } = useTranslation(["common", "simulation", "trpg"]);
   const resolve = useServantResolver();
   const { byId } = useServantData();
@@ -88,7 +89,8 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
     const params = { ...localizeSkillEffectParams(effect, id => participants.find(s => s.id === id) ?? byId.get(id), i18n.language) };
     if (i18n.language !== "zh-CN" && effect.servantRefs) {
       for (const [key, id] of Object.entries(effect.servantRefs)) {
-        const s = byId.get(id);
+        const card = participants.find(p => p.id === id);
+        const s = card ? resolve(card) : byId.get(id);
         if (s) params[key] = s.name;
       }
     }
@@ -112,7 +114,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
   const playerLostDay = rounds.find((r) => r.eliminated.some((e) => e.id === playerServant.id))?.day;
 
   useEffect(() => {
-    if (!isFinished || !winner || hasRecorded.current) return;
+    if (!supabase || localWar || !isFinished || !winner || hasRecorded.current) return;
     hasRecorded.current = true;
     supabase.from("war_results").insert({
       total_days: rounds.length,
@@ -130,7 +132,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
       if (error) console.error("[supabase] insert failed:", error.message);
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFinished, winner]);
+  }, [isFinished, winner, localWar]);
 
   const advanceRound = useCallback(() => {
     if (isFinished) return;
@@ -218,6 +220,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
     <div className="min-h-screen flex flex-col items-center px-4" style={{ paddingTop: "2rem" }}>
       {/* Capturable area starts */}
       <div ref={showShareArea ? captureRef : undefined} className="w-full flex flex-col items-center" style={showShareArea ? { paddingBottom: "1rem" } : undefined}>
+        {localWar && <p className="mb-2 text-xs text-magic-blue">{t("simulation.localWar")}</p>}
 
         {/* Header */}
         <motion.div

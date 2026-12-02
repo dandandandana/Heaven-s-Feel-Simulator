@@ -10,9 +10,13 @@ interface Props {
   onDesignated: () => void;
   onStartTRPG: () => void;
   onRankings: () => void;
+  onEditor: () => void;
+  hasCustom: boolean;
+  includeCustom: boolean;
+  onIncludeCustom: (include: boolean) => void;
 }
 
-export default function StartScreen({ onStart, onCatalyst, onDesignated, onStartTRPG, onRankings }: Props) {
+export default function StartScreen({ onStart, onCatalyst, onDesignated, onStartTRPG, onRankings, onEditor, hasCustom, includeCustom, onIncludeCustom }: Props) {
   const { t } = useTranslation(["common", "incantation", "trpg"]);
 
   useEffect(() => {
@@ -156,6 +160,15 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
         >
           {t("start.rankings")}
         </motion.button>
+        <button onClick={onEditor} className="min-h-11 rounded-lg border border-blue-400/50 px-6 text-magic-blue cursor-pointer hover:bg-magic-blue/10">
+          {t("start.editor")}
+        </button>
+        {hasCustom && (
+          <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" checked={includeCustom} onChange={e => onIncludeCustom(e.target.checked)} />
+            {t("start.includeCustom")}
+          </label>
+        )}
       </div>
 
       {/* Bottom decorative line */}

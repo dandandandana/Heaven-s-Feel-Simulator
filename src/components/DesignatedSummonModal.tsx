@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Servant, ServantClass } from "../data/types";
 import { CLASS_COLORS, BASIC_CLASSES } from "../data/types";
 import { matchesChineseServantAlias } from "../data/zhServants";
+import { isCustomServant } from "../data/customServants";
 import { classLabel } from "../i18n/display";
 import { uiText } from "../i18n/uiText";
 import { useServantData, useServantResolver } from "../contexts/ServantDataContext";
@@ -278,7 +279,7 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
                       className="text-[10px] uppercase tracking-wider font-bold"
                       style={{ color: CLASS_COLORS[servant.class] }}
                     >
-                      {classLabel(servant.class)}
+                      {classLabel(servant.class)}{isCustomServant(servant.id) && ` · ${t("start.custom")}`}
                     </div>
                   </div>
                   {isSelected && (

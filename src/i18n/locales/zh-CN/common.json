@@ -1,5 +1,8 @@
 {
   "start": {
+    "editor": "自设从者",
+    "includeCustom": "将自设从者加入随机召唤池",
+    "custom": "自设",
     "subtitle": "圣杯战争模拟器",
     "joinWar": "参加圣杯战争",
     "catalystSummon": "触媒召唤",
@@ -49,6 +52,7 @@
     "rankings": "排行榜"
   },
   "simulation": {
+    "localWar": "本地模拟 · 战果不计入公共排行",
     "warEnd": "圣杯战争结束",
     "nightDay": "第 {{day}} 夜",
     "survivors": "存活 {{alive}} / {{total}} 骑",
@@ -115,6 +119,7 @@
     "preset5th": "第五次圣杯战争"
   },
   "ranking": {
+    "offline": "此版本未连接公共排行榜。",
     "back": "← 返回",
     "title": "排行榜",
     "totalWars": "共 {{count}} 场圣杯战争",

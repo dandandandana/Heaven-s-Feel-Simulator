@@ -1,13 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { GrailWarResult } from "../hooks/useGrailWar";
 import type { Servant } from "../data/types";
 import { getServantTotalScore, calcWinRate, CLASS_COLORS, APP_VERSION } from "../data/types";
 import { classLabel } from "../i18n/display";
+import { getModifierText } from "../i18n/modifierText";
 import { uiText } from "../i18n/uiText";
 import { useServantResolver } from "../contexts/ServantDataContext";
 import ServantCard from "./ServantCard";
+import WarModifier from "./WarModifier";
 
 interface Props {
   war: GrailWarResult;
@@ -17,6 +19,9 @@ interface Props {
   onRankings: () => void;
   onStartSimulation: () => void;
   onStartTRPG: () => void;
+  onModify: (id: number, stats: Servant["stats"], npRank: string) => void;
+  onResetModifications: () => void;
+  modified: boolean;
 }
 
 function WinRateBar({ servant: rawServant, enemyScore, winRate, index }: { servant: Servant; enemyScore: number; winRate: number; index: number }) {
@@ -78,19 +83,25 @@ function WinRateBar({ servant: rawServant, enemyScore, winRate, index }: { serva
   );
 }
 
-export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRankings, onStartSimulation, onStartTRPG }: Props) {
-  const { t } = useTranslation();
+export default function WarDashboard({
+  war, onReroll, onCatalyst, onHome, onRankings, onStartSimulation, onStartTRPG,
+  onModify, onResetModifications, modified,
+}: Props) {
+  const { t, i18n } = useTranslation();
   const resolve = useServantResolver();
+  const modifierText = getModifierText(i18n.language);
+  const [showModifier, setShowModifier] = useState(false);
+  const modifierTrigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
+      if (showModifier || e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
       if (e.target instanceof HTMLElement && e.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
       onReroll();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onReroll]);
+  }, [onReroll, showModifier]);
   const [showWinRate, setShowWinRate] = useState(false);
   const enemies = war.participants.filter((s) => s.id !== war.playerServant.id);
 
@@ -131,6 +142,34 @@ export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRank
           </p>
         )}
       </motion.div>
+
+      <div className="mb-6 w-full max-w-xl 2xl:max-w-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            ref={modifierTrigger}
+            type="button"
+            aria-expanded={showModifier}
+            aria-controls="war-modifier-panel"
+            className="cursor-pointer rounded-lg border border-gold/65 bg-gold/5 px-4 py-2.5 text-sm font-semibold text-gold transition-colors hover:bg-gold/15 focus-visible:outline-2 focus-visible:outline-gold"
+            onClick={() => setShowModifier(!showModifier)}
+          >
+            {modifierText.title}
+          </button>
+          {modified && !showModifier && <p className="text-xs text-gray-300">{modifierText.modified}</p>}
+        </div>
+        <div id="war-modifier-panel">
+          {showModifier && (
+            <WarModifier
+              participants={war.participants}
+              playerId={war.playerServant.id}
+              modified={modified}
+              onModify={onModify}
+              onReset={onResetModifications}
+              onClose={() => { setShowModifier(false); modifierTrigger.current?.focus(); }}
+            />
+          )}
+        </div>
+      </div>
 
       {/* My Servant */}
       <motion.div

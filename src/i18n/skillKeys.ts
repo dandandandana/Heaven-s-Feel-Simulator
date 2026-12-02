@@ -44,6 +44,29 @@ export function getSkillPrefixes(lang: string): SkillPrefixes {
   return SKILL_PREFIXES[lang] ?? SKILL_PREFIXES.ko;
 }
 
+const customSkillAliases: Record<keyof SkillPrefixes, string[]> = {
+  presenceConcealment: ["气息遮断", "气息阻断"],
+  magicResistance: ["对魔力", "抗魔力"],
+  itemConstruction: ["道具作成", "道具制作", "道具制造"],
+  territoryCreation: ["阵地建造", "阵地作成", "阵地制作"],
+  riding: ["骑乘", "Riding Skill"],
+  independentAction: ["单独行动", "独立行动"],
+  independentManifestation: ["单独显现", "独立显现"],
+  presenceDetection: ["气息感知", "气息探知"],
+  madEnhancement: ["狂化"],
+  divinity: ["神性"],
+};
+
+const customPrefixes = new Map<string, string[]>();
+for (const key of Object.keys(customSkillAliases) as (keyof SkillPrefixes)[]) {
+  const aliases = [...customSkillAliases[key], ...Object.values(SKILL_PREFIXES).map((language) => language[key])];
+  for (const alias of aliases) customPrefixes.set(alias, aliases);
+}
+
+export function getCustomSkillPrefixes(prefix: string): readonly string[] {
+  return customPrefixes.get(prefix) ?? [prefix];
+}
+
 // A war keeps the skill names its cards had at summon time, even if the UI changes language.
 let warSkillLanguage: string | undefined;
 

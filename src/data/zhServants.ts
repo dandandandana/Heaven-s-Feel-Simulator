@@ -36,7 +36,7 @@ export function getChineseServant(servant: Servant): Servant {
     name: text.name,
     classSkills: localizeSkills(servant.classSkills, text.classSkills),
     personalSkills: localizeSkills(servant.personalSkills, text.personalSkills),
-    noblePhantasm: { ...servant.noblePhantasm, ...text.noblePhantasm },
+    noblePhantasm: { ...servant.noblePhantasm, ...text.noblePhantasm, rank: servant.noblePhantasm.rank },
     profile: text.profile,
   };
 }

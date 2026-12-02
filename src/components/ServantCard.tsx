@@ -124,8 +124,9 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
                 <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t("card.classSkills")}</div>
                 <div className="flex flex-wrap gap-2">
                   {servant.classSkills.map((s, i) => (
-                    <span key={i} className="text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
+                    <span key={i} className="max-w-full wrap-anywhere text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
                       {s.name}
+                      {s.detail && <span className="block mt-1 text-gray-400 whitespace-pre-line">{s.detail}</span>}
                     </span>
                   ))}
                 </div>
@@ -136,8 +137,9 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
                 <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t("card.personalSkills")}</div>
                 <div className="flex flex-wrap gap-2">
                   {servant.personalSkills.map((s, i) => (
-                    <span key={i} className="text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
+                    <span key={i} className="max-w-full wrap-anywhere text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
                       {s.name}
+                      {s.detail && <span className="block mt-1 text-gray-400 whitespace-pre-line">{s.detail}</span>}
                     </span>
                   ))}
                 </div>
@@ -147,7 +149,7 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
               {servant.profile && (
                 <div>
                   <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t("card.profile")}</div>
-                  <p className="text-xs 2xl:text-sm text-gray-400 leading-relaxed">{servant.profile}</p>
+                  <p className="text-xs 2xl:text-sm text-gray-400 leading-relaxed whitespace-pre-line wrap-anywhere">{servant.profile}</p>
                 </div>
               )}
             </div>

@@ -1,6 +1,6 @@
 # Heaven’s Feel Simulator 简体中文本地化报告
 
-首次访问默认显示简体中文。已有英语、日语或韩语偏好的浏览器会沿用上次的选择。以下统计对应本仓库所用的游戏资料快照及上游提交 `3382b753`。[上游基线](https://github.com/minhyungk/Heaven-s-Feel-Simulator/tree/3382b7533f5f268918fa68fc10b9fc37eb83942f)
+首次访问默认显示简体中文。已有英语、日语或韩语偏好的浏览器会沿用上次的选择。以下统计记录简中本地化提交 `a0d52d9` 相对于上游 `3382b753` 的验收结果。后续加入的自设从者和阵容修改器另有[使用说明](../README.md#加入自设从者)。[上游基线](https://github.com/minhyungk/Heaven-s-Feel-Simulator/tree/3382b7533f5f268918fa68fc10b9fc37eb83942f)
 
 ## A. 翻译覆盖
 

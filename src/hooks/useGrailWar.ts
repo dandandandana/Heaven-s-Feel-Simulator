@@ -1,9 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import i18n from "i18next";
 import { setWarSkillLanguage } from "../i18n/skillKeys";
 import type { Servant, ServantClass } from "../data/types";
 import { BASIC_CLASSES } from "../data/types";
 import servants from "../data/servants";
+import { isCustomServant } from "../data/customServants";
 import { EXTRA_INVASION_CHANCE, EXTRA_INVASION_PLAYER_WEIGHT } from "../simulation/config";
 
 const EXTRA_CLASSES: ServantClass[] = ["Ruler", "Avenger", "MoonCancer", "AlterEgo", "Foreigner"];
@@ -25,6 +26,9 @@ function tryExtraInvasion(servantPool: Servant[], participants: Servant[], playe
   if (Math.random() > EXTRA_INVASION_CHANCE) return { invaded: false, extraServant: null, newParticipants: participants };
 
   const extraPool = EXTRA_CLASSES.flatMap((cls) => servantPool.filter((s) => s.class === cls));
+  for (const s of servantPool) {
+    if (isCustomServant(s.id) && (s.class === "Pretender" || s.class === "Shielder")) extraPool.push(s);
+  }
   if (extraPool.length === 0) return { invaded: false, extraServant: null, newParticipants: participants };
 
   const extraServant = pickRandom(extraPool);
@@ -60,7 +64,8 @@ function summonGrailWar(servantPool: Servant[], catalyst?: Servant): GrailWarRes
         participants.push(pickRandom(pool));
       }
     }
-    const { invaded, extraServant, newParticipants } = tryExtraInvasion(servantPool, participants, 0);
+    const invasionPool = isCustomServant(catalyst.id) ? servantPool.filter(s => s.id !== catalyst.id) : servantPool;
+    const { invaded, extraServant, newParticipants } = tryExtraInvasion(invasionPool, participants, 0);
     const playerServant = invaded && newParticipants[0].id !== catalyst.id
       ? newParticipants[0]
       : catalyst;
@@ -83,21 +88,61 @@ function summonGrailWar(servantPool: Servant[], catalyst?: Servant): GrailWarRes
   return { participants: newParticipants, playerServant, hasExtraInvasion: invaded, extraServant, summonType: "random", catalyst: null };
 }
 
-export type GamePhase = "start" | "gacha" | "dashboard" | "simulation" | "rankings" | "trpg";
+export type GamePhase = "start" | "gacha" | "dashboard" | "simulation" | "rankings" | "trpg" | "editor";
 
-export function useGrailWar() {
+export function useGrailWar(customPool: Servant[]) {
   // Random summons use the original pool. Localized card names are a display concern.
   const [phase, setPhase] = useState<GamePhase>("start");
-  const [war, setWar] = useState<GrailWarResult | null>(null);
+  const pool = useMemo(() => customPool.length ? [...servants, ...customPool] : servants, [customPool]);
+  const [originalWar, setOriginalWar] = useState<GrailWarResult | null>(null);
+  const [edits, setEdits] = useState<Record<number, Servant>>({});
+  const modified = Object.keys(edits).length > 0;
+  const war = useMemo(() => {
+    if (!originalWar || !modified) return originalWar;
+    const apply = (s: Servant) => edits[s.id] ?? s;
+    return {
+      ...originalWar,
+      participants: originalWar.participants.map(apply),
+      playerServant: apply(originalWar.playerServant),
+      extraServant: originalWar.extraServant && apply(originalWar.extraServant),
+      catalyst: originalWar.catalyst && apply(originalWar.catalyst),
+    };
+  }, [originalWar, modified, edits]);
+  const setWar = useCallback((next: GrailWarResult | null) => {
+    setEdits({});
+    setOriginalWar(next);
+  }, []);
+  const modifyServant = (id: number, stats: Servant["stats"], npRank: string) => {
+    const base = originalWar?.participants.find(s => s.id === id);
+    if (!base) return;
+    const statsChanged = (Object.keys(stats) as (keyof Servant["stats"])[]).some(k => stats[k] !== base.stats[k]);
+    setEdits(previous => {
+      const next = { ...previous };
+      if (statsChanged || npRank !== base.noblePhantasm.rank) {
+        next[id] = {
+          ...base,
+          stats: { ...stats },
+          modifiedStats: statsChanged,
+          modifiedNoblePhantasmRank: npRank !== base.noblePhantasm.rank,
+          noblePhantasm: { ...base.noblePhantasm, rank: npRank },
+        };
+      } else {
+        delete next[id];
+      }
+      return next;
+    });
+  };
+  const resetModifications = () => setEdits({});
+  const openEditor = () => setPhase("editor");
   const [pendingTRPG, setPendingTRPG] = useState(false);
 
   const startWar = useCallback((catalyst?: Servant) => {
     setWarSkillLanguage(i18n.language);
-    const result = summonGrailWar(servants, catalyst);
+    const result = summonGrailWar(pool, catalyst);
     setWar(result);
     setPendingTRPG(false);
     setPhase("gacha");
-  }, []);
+  }, [pool, setWar]);
 
   const designatedSummon = useCallback((playerServant: Servant, enemies: Servant[]) => {
     setWarSkillLanguage(i18n.language);
@@ -112,15 +157,15 @@ export function useGrailWar() {
     });
     setPendingTRPG(false);
     setPhase("gacha");
-  }, []);
+  }, [setWar]);
 
   const startWarForTRPG = useCallback(() => {
     setWarSkillLanguage(i18n.language);
-    const result = summonGrailWar(servants);
+    const result = summonGrailWar(pool);
     setWar(result);
     setPendingTRPG(true);
     setPhase("gacha");
-  }, []);
+  }, [pool, setWar]);
 
   const skipToBoard = useCallback(() => {
     if (pendingTRPG) {
@@ -142,10 +187,10 @@ export function useGrailWar() {
 
   const reroll = useCallback(() => {
     setWarSkillLanguage(i18n.language);
-    const result = summonGrailWar(servants);
+    const result = summonGrailWar(pool);
     setWar(result);
     setPhase("gacha");
-  }, []);
+  }, [pool, setWar]);
 
   const startSimulation = useCallback(() => {
     setPhase("simulation");
@@ -163,7 +208,7 @@ export function useGrailWar() {
     setWarSkillLanguage();
     setWar(null);
     setPhase("start");
-  }, []);
+  }, [setWar]);
 
   const goToRankings = useCallback(() => {
     setPhase("rankings");
@@ -174,5 +219,5 @@ export function useGrailWar() {
     setPhase("start");
   }, []);
 
-  return { phase, war, startWar, designatedSummon, startWarForTRPG, gachaComplete, skipToBoard, reroll, goHome, startSimulation, startTRPG, backToDashboard, goToRankings, backFromRankings };
+  return { phase, war, modified, modifyServant, resetModifications, openEditor, startWar, designatedSummon, startWarForTRPG, gachaComplete, skipToBoard, reroll, goHome, startSimulation, startTRPG, backToDashboard, goToRankings, backFromRankings };
 }

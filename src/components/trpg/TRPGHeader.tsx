@@ -10,6 +10,7 @@ import { classLabel } from "../../i18n/display";
 import { uiText } from "../../i18n/uiText";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import AffectionBar from "./AffectionBar";
+import SkillEffectList from "../SkillEffectList";
 
 interface Props {
   state: TRPGGameState;
@@ -82,7 +83,12 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
               const rows = [allSkills.slice(0, mid), allSkills.slice(mid)];
               return rows.map((row, ri) => (
                 <div key={ri} className="flex flex-wrap justify-center gap-1">
-                  {row.map((skill, i) => (
+                  {row.map((skill, i) => skill.battleEffects?.length ? (
+                    <details key={i} className="max-w-full rounded border border-sky-400/30 px-1.5 py-0.5 text-[13px] text-sky-200">
+                      <summary className="cursor-pointer wrap-anywhere">{skill.name}</summary>
+                      <SkillEffectList effects={skill.battleEffects} />
+                    </details>
+                  ) : (
                     <span
                       key={i}
                       className="max-w-full text-[13px] px-1.5 py-0.5 rounded max-sm:wrap-anywhere sm:whitespace-nowrap"

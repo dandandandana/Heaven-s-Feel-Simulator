@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node scripts/check-localization.mjs && node scripts/check-war-locale.mjs && node scripts/check-custom-servants.mjs",
+    "test": "node scripts/check-localization.mjs && node scripts/check-war-locale.mjs && node scripts/check-custom-servants.mjs && node scripts/check-custom-battle-effects.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

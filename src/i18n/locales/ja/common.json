@@ -41,7 +41,7 @@
     "closeWinRate": "勝率を閉じる",
     "calcWinRate": "勝率計算",
     "predictedWinRate": "予測勝率",
-    "winRateDesc": "ステータス合算基準Elo勝率 (E=3 ~ EX=8, +=+0.5)",
+    "winRateDesc": "パラメータ合計から求めた予想勝率（E＝3、EX＝8、＋ごとに0.5加算）。スキル効果は交戦時に適用されます。",
     "winRateWarning": "EXは測定不能を意味するが計算上8点として設定、誤差が生じる可能性あり",
     "myStatTotal": "マイサーヴァントステータス合計:",
     "overallWinRate": "聖杯戦争優勝確率 (全員撃破)",

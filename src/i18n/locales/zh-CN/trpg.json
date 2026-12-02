@@ -1,5 +1,8 @@
 {
   "title": "手动战斗模式",
+  "battleEffects": "战斗效果",
+  "customScoreEffect": "{{name}}发动「{{skill}}」，{{target}}的战力分修正 {{amount}}。",
+  "customWinRateEffect": "{{name}}发动「{{skill}}」，{{target}}的胜率修正 {{amount}} 个百分点。",
   "header": {
     "day": "第 {{day}} 夜",
     "seals": "令咒 {{count}} 划",
@@ -35,7 +38,7 @@
     "fight": "迎战",
     "escape": "撤退",
     "escapeChance": "撤退成功率 {{chance}}%",
-    "winRate": "胜率 {{rate}}%",
+    "winRate": "预估胜率 {{rate}}%（技能发动前）",
     "sealEscape": "使用令咒撤退（必定成功）",
     "sealBoost": "以令咒强化（战力 +30%）",
     "sealNP": "以令咒全力解放宝具",

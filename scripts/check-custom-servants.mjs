@@ -101,6 +101,8 @@ try {
 
   const firstKey = storage.key(0);
   const previousContents = storage.getItem(firstKey);
+  assert(!Object.hasOwn(JSON.parse(previousContents).classSkills[0], "battleEffects"));
+  assert(!Object.hasOwn(getSnapshot()[0].classSkills[0], "battleEffects"));
   storage.failWrites = true;
   assert.throws(() => save({ ...first, name: "写入失败" }), { message: "storage" });
   assert.throws(() => remove(first.id), { message: "storage" });
@@ -150,6 +152,60 @@ try {
   assert.equal(preserved.stats.strength, "A?");
   assert.equal(preserved.noblePhantasm.rank, "Ｄ～Ｂ");
   assert.deepEqual(getSnapshot().find((s) => s.id === third.id), preserved);
+
+  const { MAX_CUSTOM_BATTLE_EFFECTS, CUSTOM_BATTLE_EFFECT_LIMITS } = await server.ssrLoadModule("/src/data/customSkillEffects.ts");
+  assert.equal(MAX_CUSTOM_BATTLE_EFFECTS, 3);
+  assert.deepEqual(CUSTOM_BATTLE_EFFECT_LIMITS, {
+    score: { min: -10, max: 10 }, winRate: { min: -30, max: 30 }, chance: { min: 1, max: 100 },
+  });
+  const scoreRule = { trigger: "always", target: "self", kind: "score", amount: 10, chance: 100 };
+  const classRules = [
+    scoreRule,
+    { trigger: "hunt", target: "opponent", kind: "score", amount: -10, chance: 1 },
+    { trigger: "versusClass", targetClass: "MoonCancer", target: "self", kind: "winRate", amount: 30, chance: 80 },
+  ];
+  const personalRules = [{ trigger: "guard", target: "opponent", kind: "winRate", amount: -30, chance: 50 }];
+  const classSkill = { name: "其疾如风", detail: "中文描述", battleEffects: classRules };
+  const personalSkill = { name: "止水", detail: "", battleEffects: personalRules };
+  const effectCard = save({
+    ...preserved,
+    classSkills: [classSkill, { name: "无规则", detail: "", battleEffects: [] }],
+    personalSkills: [personalSkill],
+  });
+  const effectKey = firstKey.replace(/-2$/, String(effectCard.id));
+  const serializedEffects = storage.getItem(effectKey);
+  assert.deepEqual(JSON.parse(serializedEffects), effectCard);
+  assert.deepEqual(getSnapshot().find((s) => s.id === effectCard.id), effectCard);
+  assert.deepEqual(effectCard.classSkills[0], classSkill);
+  assert.deepEqual(effectCard.personalSkills[0], personalSkill);
+  assert.deepEqual(effectCard.classSkills[1].battleEffects, []);
+  assert.notEqual(effectCard.classSkills[0].battleEffects, classRules);
+  assert.notEqual(effectCard.classSkills[0].battleEffects[0], scoreRule);
+  scoreRule.amount = 9;
+  assert.equal(effectCard.classSkills[0].battleEffects[0].amount, 10);
+  assert.equal(getSnapshot().find((s) => s.id === effectCard.id).classSkills[0].battleEffects[0].amount, 10);
+
+  const invalidEffectLists = [
+    [null, "battleEffects"],
+    [[...classRules, scoreRule], "battleEffects"],
+    [Array(1), "battleEffects[0]"],
+    [[{ ...scoreRule, trigger: "battleStart" }], "battleEffects[0].trigger"],
+    [[{ ...scoreRule, target: "enemy" }], "battleEffects[0].target"],
+    [[{ ...scoreRule, kind: "damage" }], "battleEffects[0].kind"],
+    [[{ ...scoreRule, amount: 0 }], "battleEffects[0].amount"],
+    [[{ ...scoreRule, amount: -11 }], "battleEffects[0].amount"],
+    [[{ ...scoreRule, amount: 1.5 }], "battleEffects[0].amount"],
+    [[{ ...scoreRule, kind: "winRate", amount: 31 }], "battleEffects[0].amount"],
+    [[{ ...scoreRule, chance: 0 }], "battleEffects[0].chance"],
+    [[{ ...scoreRule, chance: 101 }], "battleEffects[0].chance"],
+    [[{ ...scoreRule, chance: "50" }], "battleEffects[0].chance"],
+    [[{ ...scoreRule, trigger: "versusClass" }], "battleEffects[0].targetClass"],
+    [[{ ...scoreRule, trigger: "versusClass", targetClass: "Fake" }], "battleEffects[0].targetClass"],
+  ];
+  for (const [battleEffects, cause] of invalidEffectLists) {
+    assert.throws(() => save({ ...effectCard, personalSkills: [{ ...personalSkill, battleEffects }] }), { message: "invalid", cause });
+    assert.equal(storage.getItem(effectKey), serializedEffects);
+  }
 
   const { getChineseServant } = await server.ssrLoadModule("/src/data/zhServants.ts");
   let templates = 0;

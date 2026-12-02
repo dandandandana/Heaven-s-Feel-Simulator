@@ -1,4 +1,5 @@
 import type { Servant } from "../data/types";
+import { isCustomServant } from "../data/customServants";
 import type { SkillEffect } from "./types";
 
 // ─── 타입 정의 ───
@@ -85,8 +86,10 @@ function classifySkill(skillName: string): SkillClassification | null {
 
 export function processServantSkills(servant: Servant): ProcessedSkill[] {
   const skills: ProcessedSkill[] = [];
+  const custom = isCustomServant(servant.id);
 
   for (const skill of servant.personalSkills) {
+    if (custom && skill.battleEffects?.length) continue;
     const classification = classifySkill(skill.name);
     if (!classification) continue;
 

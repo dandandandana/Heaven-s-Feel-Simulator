@@ -1,5 +1,8 @@
 {
   "title": "Manual Battle Mode",
+  "battleEffects": "Battle effects",
+  "customScoreEffect": "{{name}} activated “{{skill}}”. Combat score modifier for {{target}}: {{amount}}.",
+  "customWinRateEffect": "{{name}} activated “{{skill}}”. Win chance modifier for {{target}}: {{amount}} percentage points.",
   "header": {
     "day": "Night {{day}}",
     "seals": "Command Seals: {{count}}",
@@ -35,7 +38,7 @@
     "fight": "Fight",
     "escape": "Escape",
     "escapeChance": "Escape chance: {{chance}}%",
-    "winRate": "Win rate: {{rate}}%",
+    "winRate": "Estimated win chance before skills: {{rate}}%",
     "sealEscape": "Use Command Seal (Guaranteed Escape)",
     "sealBoost": "Use Command Seal (Combat +30%)",
     "sealNP": "Use Command Seal (NP Full Power)",

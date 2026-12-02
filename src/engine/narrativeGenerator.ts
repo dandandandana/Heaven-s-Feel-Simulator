@@ -11,6 +11,8 @@ import { displayServant, localizeSkillEffectParams } from "./displayText";
 import { fixParticles } from "../utils/josa";
 import { getAffinityDialogue } from "../data/affinityDialogues";
 import { pickDialogue } from "../data/servantDialogues";
+import { isCustomServant } from "../data/customServants";
+import { isCustomBattleEffectKey } from "./customBattleEffects";
 
 // ─── 컨텍스트 ───
 
@@ -73,6 +75,8 @@ function generateSkillActivationLine(
   // 랜덤 스킬 선택
   const index = Math.floor(Math.random() * skills.length);
   const skill = skills[index];
+  // A configured skill is narrated only when its combat roll actually succeeds.
+  if (skill.battleEffects?.length && isCustomServant(servant.id)) return null;
   const category = classifySkillByName(skill.name);
   const { SKILL_TEMPLATES } = getNarrativeTemplates(i18n.language);
   const pool = SKILL_TEMPLATES.default[category] as string[] | undefined;
@@ -469,6 +473,9 @@ function formatSkillNarrative(
   const zh = i18n.language === "zh-CN";
   const { SKILL_TEMPLATES, SPECIAL_ATTACK_TEMPLATES } = getNarrativeTemplates(i18n.language);
   const params = localizeSkillEffectParams(effect, id => [servantA, servantB].find(servant => servant.id === id));
+  if (isCustomBattleEffectKey(key)) {
+    return [makeLine(i18n.t(key, params), "normal", "normal", 300)];
+  }
 
   // NP 관련 — 진명 해방 연출 (다중 라인: 예고 → NP명 → ruby)
   if (key.includes("npFullPower") || key.includes("npDeploy")) {

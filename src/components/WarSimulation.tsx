@@ -331,7 +331,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                             {b.result.skillEffects.length > 0 && (
                               <div className="mb-2 space-y-0.5">
                                 {b.result.skillEffects.map((effect, j) => (
-                                  <p key={j} className="text-xs text-magic-blue text-center">{t(effectKey(effect.key), resolveEffectParams(effect))}</p>
+                                  <p key={j} className="text-xs text-magic-blue text-center wrap-anywhere">{t(effectKey(effect.key), resolveEffectParams(effect))}</p>
                                 ))}
                               </div>
                             )}
@@ -417,7 +417,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                         );
                       })}
                       {round.battles.some((b) => b.result.skillEffects.length > 0) && (
-                        <div className="text-xs text-magic-blue">
+                        <div className="text-xs text-magic-blue wrap-anywhere">
                           {round.battles.flatMap((b) => b.result.skillEffects).map((e, j) => (
                             <span key={j}>{j > 0 && " / "}{t(effectKey(e.key), resolveEffectParams(e))}</span>
                           ))}

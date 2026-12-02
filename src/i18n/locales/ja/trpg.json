@@ -1,5 +1,8 @@
 {
   "title": "手動戦闘モード",
+  "battleEffects": "戦闘効果",
+  "customScoreEffect": "{{name}}が「{{skill}}」を発動。{{target}}の戦力補正 {{amount}}。",
+  "customWinRateEffect": "{{name}}が「{{skill}}」を発動。{{target}}の勝率補正 {{amount}} ポイント。",
   "header": {
     "day": "第{{day}}日目 夜",
     "seals": "令呪残量: {{count}}画",
@@ -35,7 +38,7 @@
     "fight": "戦闘",
     "escape": "逃走",
     "escapeChance": "逃走確率: {{chance}}%",
-    "winRate": "勝率: {{rate}}%",
+    "winRate": "スキル発動前の予想勝率 {{rate}}%",
     "sealEscape": "令呪使用（確定逃走）",
     "sealBoost": "令呪使用（戦闘力+30%）",
     "sealNP": "令呪使用（宝具全力）",

@@ -87,7 +87,7 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
     <div
       ref={containerRef}
       onClick={skipLine}
-      className="w-full max-h-64 overflow-y-auto cursor-pointer select-none p-3 rounded-lg space-y-1"
+      className="w-full max-h-64 overflow-y-auto wrap-anywhere cursor-pointer select-none p-3 rounded-lg space-y-1"
       style={{ background: "rgba(0,0,0,0.25)" }}
     >
       {/* 완료된 라인들 */}

@@ -4,11 +4,12 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useServantData } from "../contexts/ServantDataContext";
 import { customServantLimits as limits, customServantRanks, newCustomServant, useCustomServants } from "../data/customServants";
+import { CUSTOM_BATTLE_EFFECT_LIMITS, MAX_CUSTOM_BATTLE_EFFECTS, normalizeCustomBattleEffects } from "../data/customSkillEffects";
 import { CLASS_COLORS, STAT_KEYS } from "../data/types";
-import type { Servant, ServantClass, SkillEntry } from "../data/types";
+import type { CustomBattleEffect, Servant, ServantClass, SkillEntry } from "../data/types";
 import { matchesChineseServantAlias } from "../data/zhServants";
 import { classLabel } from "../i18n/display";
-import { getEditorText } from "../i18n/editorText";
+import { formatCustomBattleEffect, getEditorText, getSkillEffectText } from "../i18n/editorText";
 import type { EditorText } from "../i18n/editorText";
 
 interface Props {
@@ -27,25 +28,46 @@ const DANGER = `${BUTTON} border-magic-red/60 text-red-400 hover:bg-magic-red/10
 const PANEL = "flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-dark-surface p-4!";
 
 type SkillList = "classSkills" | "personalSkills";
-type DraftSkill = SkillEntry & { rank: string };
+type DraftBattleEffect = Omit<CustomBattleEffect, "amount" | "chance"> & { amount: string; chance: string };
+type DraftSkill = Omit<SkillEntry, "battleEffects"> & { rank: string; battleEffects: DraftBattleEffect[] };
 type Draft = Omit<Servant, SkillList> & Record<SkillList, DraftSkill[]>;
-type SaveError = "invalid" | "storage" | "missing" | "nameRequired" | "skillNameRequired";
+type SaveError = "invalid" | "storage" | "missing" | "nameRequired" | "skillNameRequired" | "battleEffectsInvalid";
 type Notice = "saved" | "deleted" | SaveError;
+
+function effectFromDraft({ amount, chance, targetClass, ...effect }: DraftBattleEffect): CustomBattleEffect {
+  return {
+    ...effect,
+    ...(effect.trigger === "versusClass" ? { targetClass } : {}),
+    amount: Number(amount),
+    chance: Number(chance),
+  };
+}
 
 function unpackSkill(skill: SkillEntry): DraftSkill {
   const suffix = /^(.*?)\s+(\S+)\s*$/u.exec(skill.name);
-  const rank = suffix?.[2].normalize("NFKC") ?? "";
-  const detail = skill.detail ?? "";
-  return suffix && (RANKS.has(rank) || LEGACY_SKILL_RANK.test(rank))
-    ? { name: suffix[1], rank: suffix[2], detail }
-    : { name: skill.name, rank: "", detail };
+  const normalizedRank = suffix?.[2].normalize("NFKC") ?? "";
+  const knownRank = suffix && (RANKS.has(normalizedRank) || LEGACY_SKILL_RANK.test(normalizedRank));
+  return {
+    name: knownRank ? suffix[1] : skill.name,
+    rank: knownRank ? suffix[2] : "",
+    detail: skill.detail ?? "",
+    battleEffects: (skill.battleEffects ?? []).map(effect => ({
+      ...effect, amount: String(effect.amount), chance: String(effect.chance),
+    })),
+  };
 }
 
-function packSkill({ name, rank, detail }: DraftSkill): SkillEntry {
-  return { name: rank ? `${name.trim()} ${rank}` : name, detail };
+function packSkill({ name, rank, detail, battleEffects }: DraftSkill): SkillEntry {
+  const skill = { name: rank ? `${name.trim()} ${rank}` : name, detail };
+  return battleEffects.length
+    ? { ...skill, battleEffects: normalizeCustomBattleEffects(battleEffects.map(effectFromDraft)) }
+    : skill;
 }
 
 function reportedError(error: unknown): SaveError {
+  if (error instanceof Error && typeof error.cause === "string" && error.cause.startsWith("battleEffects")) {
+    return "battleEffectsInvalid";
+  }
   if (error instanceof Error && (error.message === "invalid" || error.message === "missing")) return error.message;
   return "storage";
 }
@@ -72,13 +94,85 @@ function RankSelect({ value, onChange, emptyLabel }: { value: string; onChange: 
   );
 }
 
-function SkillFields({ skills, text, title, addLabel, onChange }: {
+function RuleFields({ effect, label, language, onChange, onRemove }: {
+  effect: DraftBattleEffect;
+  label: string;
+  language: string;
+  onChange: (next: Partial<DraftBattleEffect>) => void;
+  onRemove: () => void;
+}) {
+  const text = getSkillEffectText(language);
+  const bound = CUSTOM_BATTLE_EFFECT_LIMITS[effect.kind];
+  const amountHint = text.amountHint.replace("{{min}}", String(bound.min)).replace("{{max}}", String(bound.max));
+  const rule = effectFromDraft(effect);
+  let preview: string | null = null;
+  let invalidField = "";
+  try {
+    normalizeCustomBattleEffects([rule]);
+    preview = formatCustomBattleEffect(rule, language);
+  } catch (error) {
+    if (error instanceof Error && typeof error.cause === "string") invalidField = error.cause.split(".").at(-1) ?? "";
+  }
+
+  return (
+    <fieldset aria-label={label} className="flex min-w-0 flex-col gap-3 rounded-lg border border-magic-blue/25 bg-dark-bg p-3!">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-sm font-semibold text-magic-blue">{label}</h4>
+        <button type="button" className={DANGER} onClick={onRemove}>{text.remove}</button>
+      </div>
+      <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+        <Field label={text.trigger}>
+          <select className={INPUT} value={effect.trigger}
+            onChange={event => onChange({ trigger: event.target.value as DraftBattleEffect["trigger"] })}>
+            {Object.entries(text.triggers).map(([value, copy]) => <option key={value} value={value}>{copy}</option>)}
+          </select>
+        </Field>
+        {effect.trigger === "versusClass" && (
+          <Field label={text.targetClass}>
+            <select className={INPUT} value={effect.targetClass ?? ""} aria-invalid={invalidField === "targetClass"} required
+              onChange={event => onChange({ targetClass: (event.target.value || undefined) as ServantClass | undefined })}>
+              <option value="">{text.selectClass}</option>
+              {CLASSES.map(value => <option key={value} value={value}>{classLabel(value, language)}</option>)}
+            </select>
+          </Field>
+        )}
+        <Field label={text.target}>
+          <select className={INPUT} value={effect.target}
+            onChange={event => onChange({ target: event.target.value as DraftBattleEffect["target"] })}>
+            {Object.entries(text.targets).map(([value, copy]) => <option key={value} value={value}>{copy}</option>)}
+          </select>
+        </Field>
+        <Field label={text.kind} hint={text.kindHints[effect.kind]}>
+          <select className={INPUT} value={effect.kind}
+            onChange={event => onChange({ kind: event.target.value as DraftBattleEffect["kind"] })}>
+            {Object.entries(text.kinds).map(([value, copy]) => <option key={value} value={value}>{copy}</option>)}
+          </select>
+        </Field>
+        <Field label={text.amount} hint={amountHint}>
+          <input type="number" step={1} min={bound.min} max={bound.max} className={INPUT}
+            value={effect.amount} aria-invalid={invalidField === "amount"} required
+            onChange={event => onChange({ amount: event.target.value })} />
+        </Field>
+        <Field label={text.chance}>
+          <input type="number" step={1} min={CUSTOM_BATTLE_EFFECT_LIMITS.chance.min} max={CUSTOM_BATTLE_EFFECT_LIMITS.chance.max}
+            className={INPUT} value={effect.chance} aria-invalid={invalidField === "chance"} required
+            onChange={event => onChange({ chance: event.target.value })} />
+        </Field>
+      </div>
+      <p aria-live="polite" className={`text-sm wrap-anywhere ${preview ? "text-blue-200" : "text-red-300"}`}>{preview ?? text.invalidRule}</p>
+    </fieldset>
+  );
+}
+
+function SkillFields({ skills, text, title, addLabel, language, onChange }: {
   skills: DraftSkill[];
   text: EditorText;
   title: string;
   addLabel: string;
+  language: string;
   onChange: (skills: DraftSkill[]) => void;
 }) {
+  const effectText = getSkillEffectText(language);
   const update = (index: number, next: Partial<DraftSkill>) =>
     onChange(skills.map((skill, i) => i === index ? { ...skill, ...next } : skill));
 
@@ -87,7 +181,7 @@ function SkillFields({ skills, text, title, addLabel, onChange }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-gold">{title}</h3>
         <button type="button" className={BLUE} disabled={skills.length >= limits.skillCount}
-          onClick={() => onChange([...skills, { name: "", detail: "", rank: "" }])}>
+          onClick={() => onChange([...skills, { name: "", detail: "", rank: "", battleEffects: [] }])}>
           {addLabel}
         </button>
       </div>
@@ -106,9 +200,22 @@ function SkillFields({ skills, text, title, addLabel, onChange }: {
             <textarea className={INPUT} rows={2} value={skill.detail} maxLength={limits.skillDetail}
               onChange={event => update(index, { detail: event.target.value })} />
           </Field>
-          <button type="button" className={`${DANGER} self-end`} onClick={() => onChange(skills.filter((_, i) => i !== index))}>
-            {text.removeSkill}
-          </button>
+          {skill.battleEffects.map((effect, i) => (
+            <RuleFields key={i} effect={effect} label={`${effectText.title} ${i + 1}`} language={language}
+              onChange={next => update(index, { battleEffects: skill.battleEffects.map((item, j) => j === i ? { ...item, ...next } : item) })}
+              onRemove={() => update(index, { battleEffects: skill.battleEffects.filter((_, j) => j !== i) })} />
+          ))}
+          <div className="flex flex-wrap justify-between gap-2">
+            <button type="button" className={BLUE} disabled={skill.battleEffects.length >= MAX_CUSTOM_BATTLE_EFFECTS}
+              onClick={() => update(index, { battleEffects: [...skill.battleEffects, {
+                trigger: "always", target: "self", kind: "score", amount: "1", chance: "100",
+              }] })}>
+              {effectText.add}
+            </button>
+            <button type="button" className={DANGER} onClick={() => onChange(skills.filter((_, i) => i !== index))}>
+              {text.removeSkill}
+            </button>
+          </div>
         </fieldset>
       ))}
     </section>
@@ -118,6 +225,7 @@ function SkillFields({ skills, text, title, addLabel, onChange }: {
 export default function ServantEditor({ onBack }: Props) {
   const { t, i18n } = useTranslation("common");
   const text = getEditorText(i18n.language);
+  const effectText = getSkillEffectText(i18n.language);
   const { servants, save, remove } = useCustomServants();
   const official = useServantData();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -188,7 +296,7 @@ export default function ServantEditor({ onBack }: Props) {
   const success = notice === "saved" || notice === "deleted";
   const message = notice && (
     <p role={success ? "status" : "alert"} className={success ? "text-sm text-green-400" : "text-sm text-red-300"}>
-      {text[notice]}
+      {notice === "battleEffectsInvalid" ? effectText.invalid : text[notice]}
     </p>
   );
 
@@ -345,9 +453,10 @@ export default function ServantEditor({ onBack }: Props) {
             </Field>
           </section>
 
-          <SkillFields title={text.classSkills} addLabel={text.addClassSkill} text={text}
+          <p className="text-sm text-gray-400">{effectText.modeHint.replace("{{max}}", String(MAX_CUSTOM_BATTLE_EFFECTS))}</p>
+          <SkillFields title={text.classSkills} addLabel={text.addClassSkill} text={text} language={i18n.language}
             skills={draft.classSkills} onChange={classSkills => setDraft({ ...draft, classSkills })} />
-          <SkillFields title={text.personalSkills} addLabel={text.addPersonalSkill} text={text}
+          <SkillFields title={text.personalSkills} addLabel={text.addPersonalSkill} text={text} language={i18n.language}
             skills={draft.personalSkills} onChange={personalSkills => setDraft({ ...draft, personalSkills })} />
           {message}
           <div className="flex flex-wrap gap-2">

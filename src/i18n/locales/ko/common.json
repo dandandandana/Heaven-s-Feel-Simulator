@@ -41,7 +41,7 @@
     "closeWinRate": "승률 닫기",
     "calcWinRate": "승률 계산",
     "predictedWinRate": "예측 승률",
-    "winRateDesc": "스탯 합산 기반 Elo 승률 (E=3 ~ EX=8, +=+0.5)",
+    "winRateDesc": "능력치 합계로 계산한 예상 승률입니다(E=3, EX=8, +마다 0.5 가산). 스킬 효과는 실제 교전 시 적용됩니다.",
     "winRateWarning": "EX는 측정불가를 의미하나 계산 편의상 8점으로 책정돼 오류가 있을 수 있음",
     "myStatTotal": "내 서번트 스탯 합계:",
     "overallWinRate": "성배전쟁 우승 확률 (전원 격파)",

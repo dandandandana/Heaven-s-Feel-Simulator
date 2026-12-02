@@ -1,5 +1,8 @@
 {
   "title": "수동 전투 모드",
+  "battleEffects": "전투 효과",
+  "customScoreEffect": "{{name}}의 「{{skill}}」 발동. {{target}}의 전투력 보정 {{amount}}.",
+  "customWinRateEffect": "{{name}}의 「{{skill}}」 발동. {{target}}의 승률 보정 {{amount}}%p.",
   "header": {
     "day": "제{{day}}일차 밤",
     "seals": "영주 잔여: {{count}}획",
@@ -35,7 +38,7 @@
     "fight": "전투",
     "escape": "도주",
     "escapeChance": "도주 확률: {{chance}}%",
-    "winRate": "승률: {{rate}}%",
+    "winRate": "스킬 발동 전 예상 승률 {{rate}}%",
     "sealEscape": "영주 사용 (확정 도주)",
     "sealBoost": "영주 사용 (전투력 +30%)",
     "sealNP": "영주 사용 (보구 풀파워)",

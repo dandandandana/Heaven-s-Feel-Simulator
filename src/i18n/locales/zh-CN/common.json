@@ -41,7 +41,7 @@
     "closeWinRate": "收起胜率",
     "calcWinRate": "计算胜率",
     "predictedWinRate": "预计胜率",
-    "winRateDesc": "根据从者参数用 Elo 公式估算。E 计 3 分，EX 计 8 分，每个「+」加 0.5 分。",
+    "winRateDesc": "根据从者参数用 Elo 公式估算。E 计 3 分，EX 计 8 分，每个「+」加 0.5 分。技能效果在实际交战时结算。",
     "winRateWarning": "EX 表示无法按常规标准衡量。估算时按 8 分计，实际战果可能有出入。",
     "myStatTotal": "我方从者参数总分",
     "overallWinRate": "圣杯战争夺冠概率（击败所有对手）",

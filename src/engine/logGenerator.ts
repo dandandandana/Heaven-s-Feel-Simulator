@@ -1,7 +1,13 @@
-import type { LogEntry } from "./types";
+import type { LogEntry, SkillEffect } from "./types";
+import { isCustomBattleEffectKey } from "./customBattleEffects";
 
 function makeLog(day: number, phase: string, key: string, params: Record<string, string>, servantRefs?: Record<string, number>): LogEntry {
   return { day, phase, key, params, servantRefs };
+}
+
+export function logCustomBattleEffects(day: number, effects: SkillEffect[]): LogEntry[] {
+  return effects.filter(effect => isCustomBattleEffectKey(effect.key))
+    .map(effect => makeLog(day, "combat", effect.key, effect.params, effect.servantRefs));
 }
 
 // ─── 조우 ───

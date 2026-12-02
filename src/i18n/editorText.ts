@@ -1,3 +1,6 @@
+import type { CustomBattleEffect } from "../data/types";
+import { classLabel } from "./display";
+
 const zhCN = {
   title: "自设从者",
   back: "返回",
@@ -212,4 +215,160 @@ const copies: Record<string, EditorText> = { "zh-CN": zhCN, en, ja, ko };
 
 export function getEditorText(language: string): EditorText {
   return copies[language] ?? zhCN;
+}
+
+type SkillEffectText = {
+  title: string;
+  add: string;
+  remove: string;
+  trigger: string;
+  targetClass: string;
+  selectClass: string;
+  target: string;
+  kind: string;
+  amount: string;
+  amountHint: string;
+  chance: string;
+  modeHint: string;
+  invalid: string;
+  invalidRule: string;
+  preview: string;
+  winRateUnit: string;
+  triggers: Record<CustomBattleEffect["trigger"], string>;
+  targets: Record<CustomBattleEffect["target"], string>;
+  kinds: Record<CustomBattleEffect["kind"], string>;
+  kindHints: Record<CustomBattleEffect["kind"], string>;
+  conditions: Record<CustomBattleEffect["trigger"], string>;
+};
+
+const zhCNEffects: SkillEffectText = {
+  title: "战斗效果",
+  add: "添加战斗效果",
+  remove: "移除效果",
+  trigger: "触发条件",
+  targetClass: "对手职阶",
+  selectClass: "请选择职阶",
+  target: "作用对象",
+  kind: "效果类型",
+  amount: "变动量",
+  amountHint: "输入 {{min}} 至 {{max}} 的非零整数。",
+  chance: "触发概率（%）",
+  modeHint: "每条技能最多添加 {{max}} 条战斗效果，每条单独判定。添加后，这些规则会替代该技能按名称匹配的效果。技能说明仅作展示。",
+  invalid: "请补全或修正所有战斗效果后再保存。",
+  invalidRule: "检查触发职阶、变动量及触发概率，概率须为 1 至 100 的整数。",
+  preview: "{{condition}}时，有 {{chance}}% 概率使{{target}}的{{kind}} {{amount}}{{unit}}。",
+  winRateUnit: " 个百分点",
+  triggers: { always: "每次交战", hunt: "狩猎", guard: "警戒", versusClass: "对阵指定职阶" },
+  targets: { self: "自身", opponent: "对手" },
+  kinds: { score: "战力分", winRate: "胜率" },
+  kindHints: {
+    score: "先调整本次交战的参数总分，再换算基础胜率。",
+    winRate: "在其他修正之后直接加减百分点。例如 50% 加 5 个百分点变为 55%。",
+  },
+  conditions: { always: "每次交战", hunt: "狩猎", guard: "警戒", versusClass: "对阵{{class}}" },
+};
+
+const enEffects: SkillEffectText = {
+  title: "Battle Effect",
+  add: "Add Battle Effect",
+  remove: "Remove Effect",
+  trigger: "Trigger condition",
+  targetClass: "Opponent class",
+  selectClass: "Select a class",
+  target: "Affects",
+  kind: "Effect type",
+  amount: "Amount",
+  amountHint: "Enter a nonzero integer between {{min}} and {{max}}.",
+  chance: "Trigger chance (%)",
+  modeHint: "Each skill can have up to {{max}} battle effects, checked independently. Added rules replace effects matched by the skill name. The skill description is shown for reference.",
+  invalid: "Complete or correct all battle effects before saving.",
+  invalidRule: "Check the opponent class, amount, and trigger chance. The chance must be an integer from 1 to 100.",
+  preview: "{{condition}}, a {{chance}}% chance to apply {{amount}}{{unit}} to {{target}} {{kind}}.",
+  winRateUnit: " percentage points",
+  triggers: { always: "Every battle", hunt: "Hunt", guard: "Guard", versusClass: "Against a specific class" },
+  targets: { self: "Self", opponent: "Opponent" },
+  kinds: { score: "Combat score", winRate: "Win chance" },
+  kindHints: {
+    score: "Changes the total parameter score for this battle before calculating the base win chance.",
+    winRate: "Adds or subtracts percentage points after other adjustments. For example, adding 5 points to 50% gives 55%.",
+  },
+  conditions: { always: "In each battle", hunt: "When hunting", guard: "When guarding", versusClass: "Against {{class}}" },
+};
+
+const jaEffects: SkillEffectText = {
+  title: "戦闘効果",
+  add: "戦闘効果を追加",
+  remove: "効果を削除",
+  trigger: "発動条件",
+  targetClass: "相手のクラス",
+  selectClass: "クラスを選択",
+  target: "効果対象",
+  kind: "効果の種類",
+  amount: "変動量",
+  amountHint: "{{min}}から{{max}}までの、0以外の整数を入力してください。",
+  chance: "発動確率（%）",
+  modeHint: "スキルごとに戦闘効果を最大{{max}}件まで追加でき、各効果は個別に判定します。追加した効果は、スキル名により判定される効果に代わります。説明文は表示用です。",
+  invalid: "戦闘効果の入力を確認してから保存してください。",
+  invalidRule: "相手のクラス、変動量、発動確率を確認してください。確率は1から100までの整数です。",
+  preview: "{{condition}}、{{chance}}%の確率で{{target}}の{{kind}}が{{amount}}{{unit}}変動。",
+  winRateUnit: "ポイント",
+  triggers: { always: "毎回の戦闘", hunt: "索敵時", guard: "警戒時", versusClass: "指定クラスとの戦闘" },
+  targets: { self: "自身", opponent: "相手" },
+  kinds: { score: "戦力", winRate: "勝率" },
+  kindHints: {
+    score: "この戦闘でのパラメーター合計を変動させてから、基本勝率を計算します。",
+    winRate: "他の補正後の勝率に直接加減します。たとえば50%に5ポイントを加えると55%になります。",
+  },
+  conditions: { always: "戦闘のたびに", hunt: "索敵時", guard: "警戒時", versusClass: "{{class}}との戦闘時" },
+};
+
+const koEffects: SkillEffectText = {
+  title: "전투 효과",
+  add: "전투 효과 추가",
+  remove: "효과 제거",
+  trigger: "발동 조건",
+  targetClass: "상대 클래스",
+  selectClass: "클래스 선택",
+  target: "적용 대상",
+  kind: "효과 유형",
+  amount: "변화량",
+  amountHint: "{{min}}에서 {{max}} 사이의 0이 아닌 정수를 입력하세요.",
+  chance: "발동 확률(%)",
+  modeHint: "스킬 하나에 전투 효과를 최대 {{max}}개 추가할 수 있으며, 각 효과는 개별 판정합니다. 추가한 규칙은 해당 스킬의 이름으로 판정하던 효과를 대체합니다. 설명은 표시용입니다.",
+  invalid: "모든 전투 효과를 입력하거나 수정한 뒤 저장하세요.",
+  invalidRule: "상대 클래스, 변화량, 발동 확률을 확인하세요. 확률은 1에서 100 사이의 정수여야 합니다.",
+  preview: "{{condition}} {{chance}}% 확률로 {{target}}의 {{kind}} {{amount}}{{unit}}.",
+  winRateUnit: "%p",
+  triggers: { always: "매 전투", hunt: "사냥", guard: "경계", versusClass: "지정 클래스 상대" },
+  targets: { self: "자신", opponent: "상대" },
+  kinds: { score: "전투력", winRate: "승률" },
+  kindHints: {
+    score: "이번 전투의 능력치 합계를 먼저 바꾼 뒤 기본 승률을 계산합니다.",
+    winRate: "다른 보정이 끝난 뒤 승률에 퍼센트포인트를 더하거나 뺍니다. 예를 들어 50%에 5%p를 더하면 55%입니다.",
+  },
+  conditions: { always: "전투할 때마다", hunt: "사냥 시", guard: "경계 시", versusClass: "{{class}} 상대 시" },
+};
+
+const effectCopies: Record<string, SkillEffectText> = { "zh-CN": zhCNEffects, en: enEffects, ja: jaEffects, ko: koEffects };
+
+export function getSkillEffectText(language: string): SkillEffectText {
+  return effectCopies[language] ?? zhCNEffects;
+}
+
+export function formatCustomBattleEffect(effect: CustomBattleEffect, language: string): string {
+  const text = getSkillEffectText(language);
+  const condition = text.conditions[effect.trigger].replace("{{class}}", () =>
+    effect.targetClass ? classLabel(effect.targetClass, language) : text.selectClass);
+  const amount = effect.amount > 0 ? `+${effect.amount}` : String(effect.amount);
+  const values: Record<string, string> = {
+    condition,
+    chance: String(effect.chance),
+    target: language === "en"
+      ? effect.target === "self" ? "your own" : "the opponent's"
+      : text.targets[effect.target],
+    kind: language === "en" ? text.kinds[effect.kind].toLowerCase() : text.kinds[effect.kind],
+    amount,
+    unit: effect.kind === "winRate" ? text.winRateUnit : "",
+  };
+  return text.preview.replace(/\{\{(\w+)\}\}/gu, (_, key: string) => values[key]);
 }

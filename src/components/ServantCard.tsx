@@ -5,6 +5,7 @@ import type { Servant } from "../data/types";
 import { CLASS_COLORS } from "../data/types";
 import { classLabel } from "../i18n/display";
 import { useServantResolver } from "../contexts/ServantDataContext";
+import SkillEffectList from "./SkillEffectList";
 
 interface Props {
   servant: Servant;
@@ -119,31 +120,20 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
                 <p className="text-xs 2xl:text-sm text-gray-500 mt-1 leading-relaxed">{servant.noblePhantasm.detail}</p>
               </div>
 
-              {/* Class Skills */}
-              <div>
-                <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t("card.classSkills")}</div>
-                <div className="flex flex-wrap gap-2">
-                  {servant.classSkills.map((s, i) => (
-                    <span key={i} className="max-w-full wrap-anywhere text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
-                      {s.name}
-                      {s.detail && <span className="block mt-1 text-gray-400 whitespace-pre-line">{s.detail}</span>}
-                    </span>
-                  ))}
+              {(["classSkills", "personalSkills"] as const).map(group => (
+                <div key={group}>
+                  <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t(`card.${group}`)}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {servant[group].map((skill, i) => (
+                      <div key={i} className="max-w-full wrap-anywhere text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
+                        {skill.name}
+                        {skill.detail && <p className="mt-1 text-gray-400 whitespace-pre-line">{skill.detail}</p>}
+                        {!!skill.battleEffects?.length && <SkillEffectList effects={skill.battleEffects} />}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-
-              {/* Personal Skills */}
-              <div>
-                <div className="text-[0.65rem] text-gray-500 uppercase tracking-wider mb-2">{t("card.personalSkills")}</div>
-                <div className="flex flex-wrap gap-2">
-                  {servant.personalSkills.map((s, i) => (
-                    <span key={i} className="max-w-full wrap-anywhere text-xs 2xl:text-sm px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
-                      {s.name}
-                      {s.detail && <span className="block mt-1 text-gray-400 whitespace-pre-line">{s.detail}</span>}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              ))}
 
               {/* Profile */}
               {servant.profile && (

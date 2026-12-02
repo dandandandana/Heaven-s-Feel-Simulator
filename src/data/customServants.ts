@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { normalizeCustomBattleEffects } from "./customSkillEffects";
 import { CLASS_COLORS } from "./types";
 import type { Servant, ServantClass, SkillEntry } from "./types";
 
@@ -94,9 +95,11 @@ function skills(value: unknown): SkillEntry[] {
   if (!Array.isArray(value) || value.length > customServantLimits.skillCount) throw new Error("invalid");
   return Array.from(value, (entry) => {
     const skill = record(entry);
+    const battleEffects = normalizeCustomBattleEffects(skill.battleEffects);
     return {
       name: field(skill.name, customServantLimits.skillName, { required: true }),
       detail: field(skill.detail, customServantLimits.skillDetail, { multiline: true }),
+      ...(battleEffects !== undefined && { battleEffects }),
     };
   });
 }

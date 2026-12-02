@@ -95,7 +95,7 @@ export default function TRPGLogPanel({ state }: Props) {
                   ))}
                 </div>
               )}
-              <p className="text-xs min-w-0" style={{ color }}>
+              <p className="text-xs min-w-0 wrap-anywhere" style={{ color }}>
                 <span className="text-gray-700 mr-1">[{entry.day}]</span>
                 {t(entry.key, localizeLogParams(entry, state.servantMap, i18n.language))}
               </p>

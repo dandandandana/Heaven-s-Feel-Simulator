@@ -152,6 +152,7 @@ function processCombatOutcome(
 ): TRPGGameState {
   const playerServant = state.servantMap[state.playerServantId];
   const enemyServant = result.winner?.id === state.playerServantId ? result.loser : result.winner;
+  newLogs.push(...log.logCustomBattleEffects(state.day, result.skillEffects));
 
   // 호감도 변화 (전투 결과)
   let battleAffNotification = state.lastAffectionNotification;
@@ -1176,6 +1177,7 @@ function handleResolveAI(state: TRPGGameState, prefixes: SkillPrefixes): TRPGGam
       const dist = getDistanceBetween(playerMaster.position, currentMaster.position);
       const tileName = i18n.language === "zh-CN" ? currentMaster.position : "";
       newLogs.push(log.logAICombatNews(state.day, sA.class, sB.class, tileName, dist));
+      if (dist === 0) newLogs.push(...log.logCustomBattleEffects(state.day, result.skillEffects));
 
       break; // 한 서번트는 한 번만 전투
     }

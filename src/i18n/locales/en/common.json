@@ -41,7 +41,7 @@
     "closeWinRate": "Close Win Rate",
     "calcWinRate": "Calculate Win Rate",
     "predictedWinRate": "Predicted Win Rate",
-    "winRateDesc": "Stat-based Elo win rate (E=3 ~ EX=8, +=+0.5)",
+    "winRateDesc": "Elo estimate from parameters (E = 3, EX = 8, each + adds 0.5). Skill effects apply in combat.",
     "winRateWarning": "EX means unmeasurable but is set to 8 for calculation; results may vary",
     "myStatTotal": "My Servant stat total:",
     "overallWinRate": "Holy Grail War win probability (defeat all)",

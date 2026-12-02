@@ -8,9 +8,19 @@ export type ServantClass =
 
 export type StatRank = string; // "A+", "B", "EX", etc.
 
+export type CustomBattleEffect = {
+  trigger: "always" | "hunt" | "guard" | "versusClass";
+  targetClass?: ServantClass;
+  target: "self" | "opponent";
+  kind: "score" | "winRate";
+  amount: number;
+  chance: number;
+};
+
 export interface SkillEntry {
   name: string;
   detail: string;
+  battleEffects?: CustomBattleEffect[];
 }
 
 export interface Servant {

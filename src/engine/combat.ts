@@ -2,6 +2,7 @@ import type { Servant, ServantClass } from "../data/types";
 import { getServantTotalScore, calcWinRate, statRankToScore } from "../data/types";
 import { isCustomServant } from "../data/customServants";
 import { getCustomSkillPrefixes } from "../i18n/skillKeys";
+import { collectCustomBattleModifiers } from "./customBattleEffects";
 import type { Intent, SkillEffect, CombatResult, SkillPrefixes } from "./types";
 import {
   AMBUSH_MAX_CHANCE, AMBUSH_WIN_BONUS, ANTI_MAGIC_MAX_BONUS,
@@ -21,6 +22,7 @@ function findCustomClassSkillRank(servant: Servant, prefix: string): { rank: str
   const normalize = (value: string) => value.normalize("NFKC").replace(/\s+/g, "").toUpperCase();
   const aliases = getCustomSkillPrefixes(prefix).map(normalize);
   for (const skill of servant.classSkills) {
+    if (skill.battleEffects?.length) continue;
     const name = normalize(skill.name);
     for (const alias of aliases) {
       if (!name.startsWith(alias)) continue;
@@ -189,11 +191,13 @@ export function resolveCombat(
   prefixes: SkillPrefixes,
   options: CombatOptions = {},
 ): CombatResult {
+  const skillEffects: SkillEffect[] = [];
+  const customA = collectCustomBattleModifiers(a, b, intentA, skillEffects);
+  const customB = collectCustomBattleModifiers(b, a, intentB, skillEffects);
   const baseScoreA = getServantTotalScore(a);
   const baseScoreB = getServantTotalScore(b);
-  const scoreA = baseScoreA - (options.scorePenaltyA ?? 0);
-  const scoreB = baseScoreB - (options.scorePenaltyB ?? 0);
-  const skillEffects: SkillEffect[] = [];
+  const scoreA = baseScoreA - (options.scorePenaltyA ?? 0) + customA.selfScore + customB.opponentScore;
+  const scoreB = baseScoreB - (options.scorePenaltyB ?? 0) + customB.selfScore + customA.opponentScore;
 
   // Base Elo win rate
   let winRateA = calcWinRate(scoreA, scoreB);
@@ -286,6 +290,11 @@ export function resolveCombat(
   }
   if (options.activeSkillBonusB) {
     winRateA = Math.min(Math.max(winRateA - options.activeSkillBonusB, 0.01), 0.99);
+  }
+
+  if (customA.applied || customB.applied) {
+    const points = customA.winRatePoints - customB.winRatePoints;
+    winRateA = Math.min(Math.max(winRateA + points / 100, 0.01), 0.99);
   }
 
   // 전투력 변동 (TRPG 모드)

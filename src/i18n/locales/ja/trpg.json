@@ -5,6 +5,12 @@
     "seals": "令呪残量: {{count}}画",
     "position": "現在位置: {{tile}}"
   },
+  "skill": {
+    "atkBoost": "{{name}}の「{{skill}}」が発動し、攻撃力が上がった。",
+    "defBoost": "{{name}}の「{{skill}}」が発動し、防御力が上がった。",
+    "charm": "{{name}}は「{{skill}}」で相手を魅了した。",
+    "survival": "{{name}}は「{{skill}}」で致命の一撃を耐えた。"
+  },
   "intent": {
     "title": "行動選択",
     "hunt": "狩り",
@@ -139,6 +145,7 @@
     "continue": "次の夜へ →"
   },
   "gameOver": {
+    "title": "聖杯戦争終結",
     "victory": "聖杯戦争勝利！",
     "defeat": "敗北...",
     "winnerMessage": "{{name}}が{{days}}日で聖杯を獲得しました",

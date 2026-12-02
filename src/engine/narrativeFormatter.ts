@@ -1,6 +1,8 @@
+import i18n from "i18next";
 import type { RoundResult, BattleEvent } from "./types";
 import { generateBattleNarrative } from "./narrativeGenerator";
 import type { NarrativeContext } from "./narrativeGenerator";
+import { displayServant } from "./displayText";
 
 // ─── 타입 ───
 
@@ -31,17 +33,19 @@ function classifyMatchup(battle: BattleEvent): NarrativeContext["intentMatchup"]
 
 export function formatRoundNarrative(round: RoundResult): NarrativeLine[] {
   const lines: NarrativeLine[] = [];
+  const zh = i18n.language === "zh-CN";
+  const heading = zh ? `── 第 ${round.day} 夜 ──` : `── ${round.day}일차 밤 ──`;
 
   // 소강 라운드
   if (round.isQuiet) {
     lines.push({
-      text: `── ${round.day}일차 밤 ──`,
+      text: heading,
       effect: "normal",
       speed: "normal",
       delay: 300,
     });
     lines.push({
-      text: "후유키 시에 고요한 밤이 찾아왔다.",
+      text: zh ? "平静的夜晚降临冬木市。" : "후유키 시에 고요한 밤이 찾아왔다.",
       effect: "stealth_fade",
       speed: "normal",
       delay: 500,
@@ -51,7 +55,7 @@ export function formatRoundNarrative(round: RoundResult): NarrativeLine[] {
 
   // 밤 시작
   lines.push({
-    text: `── ${round.day}일차 밤 ──`,
+    text: heading,
     effect: "normal",
     speed: "normal",
     delay: 300,
@@ -72,7 +76,7 @@ export function formatRoundNarrative(round: RoundResult): NarrativeLine[] {
   // 탈락자
   for (const eliminated of round.eliminated) {
     lines.push({
-      text: `${eliminated.name}(이)가 소멸했다.`,
+      text: zh ? `${displayServant(eliminated).name}消散了。` : `${eliminated.name}(이)가 소멸했다.`,
       effect: "elimination",
       speed: "normal",
       delay: 800,

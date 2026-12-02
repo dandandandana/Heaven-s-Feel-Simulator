@@ -1,5 +1,6 @@
 import type { Intent } from "./types";
 import type { PersonalityTag } from "../data/servantPersonality";
+import zhTrpg from "../i18n/locales/zh-CN/trpg.json";
 
 // ─── Tiers ───
 
@@ -211,3 +212,5 @@ export const TIER_LABELS_JA: Record<AffectionTier, string> = {
   intimate: "親密",
   devoted: "献身",
 };
+
+export const TIER_LABELS_ZH: Record<AffectionTier, string> = zhTrpg.affection;

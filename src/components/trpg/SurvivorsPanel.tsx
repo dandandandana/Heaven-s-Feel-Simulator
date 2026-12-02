@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { CLASS_COLORS } from "../../data/types";
 import type { TRPGGameState } from "../../engine/types";
+import { classLabel } from "../../i18n/display";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 
 interface Props {
@@ -29,7 +30,7 @@ export default function SurvivorsPanel({ state }: Props) {
           } else if (!enemyInfo || enemyInfo.fogLevel === "unknown") {
             displayName = t("survivors.unknown");
           } else if (enemyInfo.fogLevel === "classRevealed") {
-            displayName = t("survivors.classRevealed", { class: enemyInfo.knownClass });
+            displayName = t("survivors.classRevealed", { class: classLabel(enemyInfo.knownClass ?? "") });
             displayClass = enemyInfo.knownClass;
           } else {
             displayName = resolved.name;

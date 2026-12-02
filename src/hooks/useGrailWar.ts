@@ -1,7 +1,9 @@
 import { useState, useCallback } from "react";
+import i18n from "i18next";
+import { setWarSkillLanguage } from "../i18n/skillKeys";
 import type { Servant, ServantClass } from "../data/types";
 import { BASIC_CLASSES } from "../data/types";
-import { useServantData } from "../contexts/ServantDataContext";
+import servants from "../data/servants";
 import { EXTRA_INVASION_CHANCE, EXTRA_INVASION_PLAYER_WEIGHT } from "../simulation/config";
 
 const EXTRA_CLASSES: ServantClass[] = ["Ruler", "Avenger", "MoonCancer", "AlterEgo", "Foreigner"];
@@ -84,19 +86,21 @@ function summonGrailWar(servantPool: Servant[], catalyst?: Servant): GrailWarRes
 export type GamePhase = "start" | "gacha" | "dashboard" | "simulation" | "rankings" | "trpg";
 
 export function useGrailWar() {
-  const { servants } = useServantData();
+  // Random summons use the original pool. Localized card names are a display concern.
   const [phase, setPhase] = useState<GamePhase>("start");
   const [war, setWar] = useState<GrailWarResult | null>(null);
   const [pendingTRPG, setPendingTRPG] = useState(false);
 
   const startWar = useCallback((catalyst?: Servant) => {
+    setWarSkillLanguage(i18n.language);
     const result = summonGrailWar(servants, catalyst);
     setWar(result);
     setPendingTRPG(false);
     setPhase("gacha");
-  }, [servants]);
+  }, []);
 
   const designatedSummon = useCallback((playerServant: Servant, enemies: Servant[]) => {
+    setWarSkillLanguage(i18n.language);
     const participants = [playerServant, ...enemies];
     setWar({
       participants,
@@ -111,11 +115,12 @@ export function useGrailWar() {
   }, []);
 
   const startWarForTRPG = useCallback(() => {
+    setWarSkillLanguage(i18n.language);
     const result = summonGrailWar(servants);
     setWar(result);
     setPendingTRPG(true);
     setPhase("gacha");
-  }, [servants]);
+  }, []);
 
   const skipToBoard = useCallback(() => {
     if (pendingTRPG) {
@@ -136,10 +141,11 @@ export function useGrailWar() {
   }, [pendingTRPG]);
 
   const reroll = useCallback(() => {
+    setWarSkillLanguage(i18n.language);
     const result = summonGrailWar(servants);
     setWar(result);
     setPhase("gacha");
-  }, [servants]);
+  }, []);
 
   const startSimulation = useCallback(() => {
     setPhase("simulation");
@@ -154,6 +160,7 @@ export function useGrailWar() {
   }, []);
 
   const goHome = useCallback(() => {
+    setWarSkillLanguage();
     setWar(null);
     setPhase("start");
   }, []);
@@ -163,6 +170,7 @@ export function useGrailWar() {
   }, []);
 
   const backFromRankings = useCallback(() => {
+    setWarSkillLanguage();
     setPhase("start");
   }, []);
 

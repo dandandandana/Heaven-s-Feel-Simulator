@@ -2,7 +2,9 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback } 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Servant } from "../data/types";
+import { OriginalServantContext } from "./originalServant";
 import defaultServants, { filterServants } from "../data/servants";
+import { getChineseServant } from "../data/zhServants";
 
 interface ServantDataContextType {
   servants: Servant[];
@@ -18,6 +20,7 @@ const ServantDataContext = createContext<ServantDataContextType>({
   loading: false,
   byId: new Map(defaultServants.map((s) => [s.id, s])),
 });
+const chineseServants = defaultServants.map(getChineseServant);
 
 export function useServantData() {
   return useContext(ServantDataContext);
@@ -29,18 +32,12 @@ export function useServantResolver() {
   return useCallback((s: Servant): Servant => byId.get(s.id) ?? s, [byId]);
 }
 
-async function loadServants(lang: string): Promise<Servant[]> {
+async function loadServants(lang: "en" | "ja"): Promise<Servant[]> {
   try {
-    let mod;
-    if (lang === "en") {
-      mod = await import("../data/servants-en.json");
-    } else if (lang === "ja") {
-      mod = await import("../data/servants-ja.json");
-    } else {
-      return defaultServants;
-    }
-    const data = (mod.default ?? mod) as unknown as Servant[];
-    return filterServants(data);
+    const data = lang === "en"
+      ? await import("../data/servants-en.json")
+      : await import("../data/servants-ja.json");
+    return filterServants(data.default as Servant[]);
   } catch {
     return defaultServants;
   }
@@ -48,30 +45,42 @@ async function loadServants(lang: string): Promise<Servant[]> {
 
 export function ServantDataProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const [servants, setServants] = useState<Servant[]>(defaultServants);
-  const [jaOnlyServants, setJaOnlyServants] = useState<Servant[]>([]);
-  const [loading, setLoading] = useState(false);
+  const lang = i18n.language;
+  const [englishServants, setEnglishServants] = useState<Servant[]>();
+  const [japaneseServants, setJapaneseServants] = useState<Servant[]>();
 
   useEffect(() => {
-    const lang = i18n.language;
-    if (lang === "ko") {
-      setServants(defaultServants);
-    } else {
-      setLoading(true);
-      loadServants(lang).then((data) => {
-        setServants(data);
-        setLoading(false);
-      });
-    }
-  }, [i18n.language]);
-
-  // Load JA-only servants (those not in current language pool) for catalyst summon
-  useEffect(() => {
-    loadServants("ja").then((jaServants) => {
-      const currentIds = new Set(servants.map((s) => s.id));
-      setJaOnlyServants(jaServants.filter((s) => !currentIds.has(s.id)));
+    if (lang !== "en" || englishServants) return;
+    let active = true;
+    loadServants("en").then((data) => {
+      if (active) setEnglishServants(data);
     });
-  }, [servants]);
+    return () => { active = false; };
+  }, [lang, englishServants]);
+
+  useEffect(() => {
+    let active = true;
+    loadServants("ja").then((jaServants) => {
+      if (active) setJapaneseServants(jaServants);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const localizedPool = lang === "en" ? englishServants : lang === "ja" ? japaneseServants : defaultServants;
+  const originalPool = localizedPool ?? defaultServants;
+  const loading = !localizedPool;
+  const originalJaOnlyServants = useMemo(() => {
+    const currentIds = new Set(originalPool.map((s) => s.id));
+    return japaneseServants?.filter((s) => !currentIds.has(s.id)) ?? [];
+  }, [japaneseServants, originalPool]);
+  const servants = lang === "zh-CN" ? chineseServants : originalPool;
+  const jaOnlyServants = useMemo(() => lang === "zh-CN"
+    ? originalJaOnlyServants.map(getChineseServant)
+    : originalJaOnlyServants, [lang, originalJaOnlyServants]);
+
+  const originalById = useMemo(() => lang === "zh-CN"
+    ? new Map([...originalPool, ...originalJaOnlyServants].map((s) => [s.id, s]))
+    : null, [lang, originalPool, originalJaOnlyServants]);
 
   const byId = useMemo(() => {
     const map = new Map<number, Servant>();
@@ -81,8 +90,10 @@ export function ServantDataProvider({ children }: { children: ReactNode }) {
   }, [servants, jaOnlyServants]);
 
   return (
-    <ServantDataContext.Provider value={{ servants, jaOnlyServants, loading, byId }}>
-      {children}
-    </ServantDataContext.Provider>
+    <OriginalServantContext.Provider value={originalById}>
+      <ServantDataContext.Provider value={{ servants, jaOnlyServants, loading, byId }}>
+        {children}
+      </ServantDataContext.Provider>
+    </OriginalServantContext.Provider>
   );
 }

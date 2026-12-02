@@ -3,7 +3,11 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { Servant, ServantClass } from "../data/types";
 import { CLASS_COLORS, BASIC_CLASSES } from "../data/types";
-import { useServantData } from "../contexts/ServantDataContext";
+import { matchesChineseServantAlias } from "../data/zhServants";
+import { classLabel } from "../i18n/display";
+import { uiText } from "../i18n/uiText";
+import { useServantData, useServantResolver } from "../contexts/ServantDataContext";
+import { useOriginalServantResolver } from "../contexts/originalServant";
 
 const EXTRA_CLASSES: ServantClass[] = ["Ruler", "Avenger", "MoonCancer", "AlterEgo", "Foreigner", "Pretender", "Shielder"];
 const ALL_CLASSES = [...BASIC_CLASSES, ...EXTRA_CLASSES];
@@ -33,22 +37,25 @@ interface Props {
 }
 
 export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { servants, jaOnlyServants } = useServantData();
+  const original = useOriginalServantResolver();
+  const resolve = useServantResolver();
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState<ServantClass | null>(null);
   const [player, setPlayer] = useState<Servant | null>(null);
   const [enemies, setEnemies] = useState<Servant[]>([]);
+  const isChinese = i18n.language === "zh-CN";
 
   const allServants = useMemo(() => [...servants, ...jaOnlyServants], [servants, jaOnlyServants]);
 
   const filtered = useMemo(() => {
+    const needle = query.toLowerCase();
     return allServants.filter((s) => {
       if (classFilter && s.class !== classFilter) return false;
-      if (query && !s.name.toLowerCase().includes(query.toLowerCase())) return false;
-      return true;
+      return !needle || s.name.toLowerCase().includes(needle) || (isChinese && matchesChineseServantAlias(s.id, needle));
     });
-  }, [allServants, query, classFilter]);
+  }, [allServants, query, classFilter, isChinese]);
 
   const availableClasses = useMemo(() => {
     return ALL_CLASSES.filter((cls) => allServants.some((s) => s.class === cls));
@@ -65,11 +72,11 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
   const handleSelect = useCallback((servant: Servant) => {
     if (selectedIds.has(servant.id)) return;
     if (!player) {
-      setPlayer(servant);
+      setPlayer(original(servant));
     } else if (enemies.length < 6) {
-      setEnemies((prev) => [...prev, servant]);
+      setEnemies((prev) => [...prev, original(servant)]);
     }
-  }, [player, enemies.length, selectedIds]);
+  }, [player, enemies.length, selectedIds, original]);
 
   const removePlayer = useCallback(() => setPlayer(null), []);
   const removeEnemy = useCallback((id: number) => {
@@ -81,10 +88,10 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
     const p = byId(preset.playerId);
     const es = preset.enemyIds.map(byId).filter((s): s is Servant => s != null);
     if (p && es.length === 6) {
-      setPlayer(p);
-      setEnemies(es);
+      setPlayer(original(p));
+      setEnemies(es.map(original));
     }
-  }, [allServants]);
+  }, [allServants, original]);
 
   const canConfirm = player !== null && enemies.length === 6;
 
@@ -93,27 +100,31 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:px-2"
       onClick={onClose}
     >
       <div className="absolute inset-0 bg-black/80" />
       <motion.div
+        role="dialog"
+        aria-label={t("designated.title")}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-2xl h-[90vh] flex flex-col rounded-xl overflow-hidden"
+        onKeyDown={(e) => { if (e.key === "Escape" && !e.nativeEvent.isComposing) onClose(); }}
+        className="relative z-10 w-full max-w-2xl h-[90dvh] flex flex-col rounded-xl overflow-hidden"
         style={{ background: "#0d0d24", border: "1px solid #ffd70044" }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-white/10">
+        <div className="p-4 max-sm:p-2 border-b border-white/10">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold text-gold" style={{ fontFamily: "var(--font-serif)" }}>
               {t("designated.title")}
             </h2>
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-300 text-xl cursor-pointer"
+              aria-label={uiText("close", "Close")}
+              className="text-gray-500 hover:text-gray-300 text-xl cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
             >
               ✕
             </button>
@@ -125,7 +136,7 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
               <button
                 key={preset.labelKey}
                 onClick={() => applyPreset(preset)}
-                className="px-3 py-1.5 text-[11px] rounded border border-white/15 text-gray-400 cursor-pointer transition-colors hover:border-gold/50 hover:text-gold hover:bg-gold/5"
+                className="px-3 py-1.5 max-sm:min-h-8 max-sm:px-1.5 text-[11px] rounded border border-white/15 text-gray-400 cursor-pointer transition-colors hover:border-gold/50 hover:text-gold hover:bg-gold/5"
               >
                 {t(preset.labelKey)}
               </button>
@@ -143,10 +154,11 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
                 {player ? (
                   <button
                     onClick={removePlayer}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded border text-xs cursor-pointer transition-colors hover:bg-white/10"
+                    aria-label={uiText("removeServant", `Remove ${resolve(player).name}`, { name: resolve(player).name })}
+                    className="flex items-center gap-1.5 px-2 py-1 max-sm:min-h-6 max-sm:px-1 rounded border text-xs cursor-pointer transition-colors hover:bg-white/10"
                     style={{ borderColor: CLASS_COLORS[player.class], color: CLASS_COLORS[player.class] }}
                   >
-                    <span className="truncate max-w-[120px]">{player.name}</span>
+                    <span className="servant-name max-sm:wrap-anywhere sm:truncate sm:max-w-[120px]">{resolve(player).name}</span>
                     <span className="text-gray-500">✕</span>
                   </button>
                 ) : (
@@ -166,10 +178,11 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
                   <button
                     key={s.id}
                     onClick={() => removeEnemy(s.id)}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded border text-xs cursor-pointer transition-colors hover:bg-white/10"
+                    aria-label={uiText("removeServant", `Remove ${resolve(s).name}`, { name: resolve(s).name })}
+                    className="flex items-center gap-1.5 px-2 py-1 max-sm:min-h-6 max-sm:px-1 rounded border text-xs cursor-pointer transition-colors hover:bg-white/10"
                     style={{ borderColor: CLASS_COLORS[s.class], color: CLASS_COLORS[s.class] }}
                   >
-                    <span className="truncate max-w-[120px]">{s.name}</span>
+                    <span className="servant-name max-sm:wrap-anywhere sm:truncate sm:max-w-[120px]">{resolve(s).name}</span>
                     <span className="text-gray-500">✕</span>
                   </button>
                 ))}
@@ -187,8 +200,9 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label={t("catalyst.searchPlaceholder")}
             placeholder={t("catalyst.searchPlaceholder")}
-            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder-gray-600 outline-none focus:border-gold/50"
+            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder-gray-600 outline-none focus:border-gold/50 max-sm:min-h-11 max-sm:px-2 max-sm:text-base"
             autoFocus
           />
 
@@ -196,7 +210,8 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
           <div className="flex flex-wrap gap-1.5 mt-3">
             <button
               onClick={() => setClassFilter(null)}
-              className={`px-2 py-1 text-[11px] rounded border cursor-pointer transition-colors ${
+              aria-pressed={classFilter === null}
+              className={`px-2 py-1 max-sm:min-h-7 max-sm:px-1.5 text-[11px] rounded border cursor-pointer transition-colors ${
                 classFilter === null
                   ? "border-gold text-gold bg-gold/10"
                   : "border-white/10 text-gray-500 hover:text-gray-300"
@@ -208,14 +223,15 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
               <button
                 key={cls}
                 onClick={() => setClassFilter(classFilter === cls ? null : cls)}
-                className="px-2 py-1 text-[11px] rounded border cursor-pointer transition-colors"
+                aria-pressed={classFilter === cls}
+                className="px-2 py-1 max-sm:min-h-7 max-sm:px-1.5 text-[11px] rounded border cursor-pointer transition-colors"
                 style={{
                   borderColor: classFilter === cls ? CLASS_COLORS[cls] : "rgba(255,255,255,0.1)",
                   color: classFilter === cls ? CLASS_COLORS[cls] : "#6b7280",
                   background: classFilter === cls ? `${CLASS_COLORS[cls]}15` : "transparent",
                 }}
               >
-                {cls}
+                {classLabel(cls)}
               </button>
             ))}
           </div>
@@ -235,7 +251,7 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
                   key={servant.id}
                   onClick={() => handleSelect(servant)}
                   disabled={disabled}
-                  className={`w-full flex items-center gap-3 p-2.5 rounded-lg transition-colors text-left ${
+                  className={`w-full flex items-center gap-3 p-2.5 max-sm:min-h-11 max-sm:px-1 rounded-lg transition-colors text-left ${
                     disabled
                       ? "opacity-30 cursor-not-allowed"
                       : "hover:bg-white/5 cursor-pointer"
@@ -257,12 +273,12 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm text-white truncate">{servant.name}</div>
+                    <div className="servant-name text-sm text-white max-sm:wrap-anywhere sm:truncate">{servant.name}</div>
                     <div
                       className="text-[10px] uppercase tracking-wider font-bold"
                       style={{ color: CLASS_COLORS[servant.class] }}
                     >
-                      {servant.class}
+                      {classLabel(servant.class)}
                     </div>
                   </div>
                   {isSelected && (
@@ -279,9 +295,9 @@ export default function DesignatedSummonModal({ onConfirm, onClose }: Props) {
         {/* Confirm button */}
         <div className="p-3 border-t border-white/10">
           <button
-            onClick={() => canConfirm && onConfirm(player!, enemies)}
+            onClick={() => canConfirm && onConfirm(original(player!), enemies.map(original))}
             disabled={!canConfirm}
-            className={`w-full py-3 rounded-lg font-bold text-sm transition-colors ${
+            className={`w-full py-3 max-sm:min-h-11 rounded-lg font-bold text-sm transition-colors ${
               canConfirm
                 ? "bg-gold/20 border border-gold text-gold cursor-pointer hover:bg-gold/30"
                 : "bg-white/5 border border-white/10 text-gray-600 cursor-not-allowed"

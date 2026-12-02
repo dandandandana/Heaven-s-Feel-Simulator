@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import type { SkillPrefixes } from "../engine/types";
 
 export const SKILL_PREFIXES: Record<string, SkillPrefixes> = {
@@ -41,4 +42,15 @@ export const SKILL_PREFIXES: Record<string, SkillPrefixes> = {
 
 export function getSkillPrefixes(lang: string): SkillPrefixes {
   return SKILL_PREFIXES[lang] ?? SKILL_PREFIXES.ko;
+}
+
+// A war keeps the skill names its cards had at summon time, even if the UI changes language.
+let warSkillLanguage: string | undefined;
+
+export function setWarSkillLanguage(lang?: string): void {
+  warSkillLanguage = lang;
+}
+
+export function getWarSkillPrefixes(): SkillPrefixes {
+  return getSkillPrefixes(warSkillLanguage ?? i18n.language);
 }

@@ -24,15 +24,20 @@ import jaCommon from "./locales/ja/common.json";
 import jaIncantation from "./locales/ja/incantation.json";
 import jaSimulation from "./locales/ja/simulation.json";
 import jaTrpg from "./locales/ja/trpg.json";
+import zhCommon from "./locales/zh-CN/common.json";
+import zhIncantation from "./locales/zh-CN/incantation.json";
+import zhSimulation from "./locales/zh-CN/simulation.json";
+import zhTrpg from "./locales/zh-CN/trpg.json";
 
 function detectLanguage(): string {
   const stored = localStorage.getItem("lang");
-  if (stored && ["ko", "en", "ja"].includes(stored)) return stored;
-  const nav = navigator.language.toLowerCase();
-  if (nav.startsWith("ja")) return "ja";
-  if (nav.startsWith("ko")) return "ko";
-  return "ko";
+  return stored && ["zh-CN", "ko", "en", "ja"].includes(stored) ? stored : "zh-CN";
 }
+
+i18n.on("languageChanged", (lang) => {
+  document.documentElement.lang = lang;
+  document.title = i18n.t("common:start.subtitle");
+});
 
 i18n.use(koreanParticlePostProcessor).use(initReactI18next).init({
   lng: detectLanguage(),
@@ -40,6 +45,7 @@ i18n.use(koreanParticlePostProcessor).use(initReactI18next).init({
   ns: ["common", "incantation", "simulation", "trpg"],
   defaultNS: "common",
   resources: {
+    "zh-CN": { common: zhCommon, incantation: zhIncantation, simulation: zhSimulation, trpg: zhTrpg },
     ko: { common: koCommon, incantation: koIncantation, simulation: koSimulation, trpg: koTrpg },
     en: { common: enCommon, incantation: enIncantation, simulation: enSimulation, trpg: enTrpg },
     ja: { common: jaCommon, incantation: jaIncantation, simulation: jaSimulation, trpg: jaTrpg },

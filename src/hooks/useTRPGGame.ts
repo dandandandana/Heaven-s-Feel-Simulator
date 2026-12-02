@@ -2,13 +2,11 @@ import { useReducer, useCallback, useMemo } from "react";
 import type { Servant } from "../data/types";
 import type { TRPGAction, TRPGGameState } from "../engine/types";
 import { createInitialState, trpgReducer } from "../engine/trpgLoop";
-import { getSkillPrefixes } from "../i18n/skillKeys";
-import i18n from "../i18n";
+import { getWarSkillPrefixes } from "../i18n/skillKeys";
 
 function createReducerWithPrefixes() {
   return (state: TRPGGameState, action: TRPGAction): TRPGGameState => {
-    const lang = i18n.language;
-    const prefixes = getSkillPrefixes(lang) ;
+    const prefixes = getWarSkillPrefixes();
     return trpgReducer(state, action, prefixes);
   };
 }

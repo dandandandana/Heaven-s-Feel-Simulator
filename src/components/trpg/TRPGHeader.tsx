@@ -6,6 +6,8 @@ import { CLASS_COLORS, getServantTotalScore } from "../../data/types";
 import type { TRPGGameState } from "../../engine/types";
 import { getTileNames } from "../../engine/map";
 import i18n from "../../i18n";
+import { classLabel } from "../../i18n/display";
+import { uiText } from "../../i18n/uiText";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import AffectionBar from "./AffectionBar";
 
@@ -39,12 +41,12 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-2xl mb-4"
     >
-      <div className="rounded-xl p-4" style={{ background: "#0d0d24", border: `1px solid ${classColor}33` }}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 shrink-0">
+      <div className="rounded-xl p-4 max-sm:p-3" style={{ background: "#0d0d24", border: `1px solid ${classColor}33` }}>
+        <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1 sm:flex-none sm:shrink-0">
             {/* Face */}
             <div
-              className="w-12 h-12 rounded-full overflow-hidden border-2"
+              className="w-12 h-12 shrink-0 rounded-full overflow-hidden border-2"
               style={{ borderColor: classColor }}
             >
               {resolved.imageUrl ? (
@@ -53,10 +55,10 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
                 <div className="w-full h-full flex items-center justify-center text-sm" style={{ background: `${classColor}20` }}>⚔</div>
               )}
             </div>
-            <div>
-              <p className="text-sm font-bold" style={{ color: classColor }}>{resolved.name}</p>
+            <div className="min-w-0">
+              <p className="text-sm font-bold max-sm:wrap-anywhere" style={{ color: classColor }}>{resolved.name}</p>
               <p className="text-xs text-gray-500">
-                {playerServant.class}
+                {classLabel(playerServant.class)}
                 {" "}
                 <span className="text-gray-400">
                   ({getServantTotalScore(playerServant)}{playerMaster && playerMaster.manaStatBonus !== 0 && (
@@ -72,9 +74,10 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
           </div>
 
           {/* 스킬 목록 — 중앙, 2행 분할 */}
-          <div className="flex-1 flex flex-col items-center gap-1 px-2">
+          <div className="order-3 sm:order-0 basis-full sm:basis-auto sm:flex-1 min-w-0 flex flex-col items-center gap-1 px-2">
             {(() => {
-              const allSkills = [...playerServant.classSkills, ...playerServant.personalSkills];
+              const skillDisplay = i18n.language === "zh-CN" ? resolved : playerServant;
+              const allSkills = [...skillDisplay.classSkills, ...skillDisplay.personalSkills];
               const mid = Math.ceil(allSkills.length / 2);
               const rows = [allSkills.slice(0, mid), allSkills.slice(mid)];
               return rows.map((row, ri) => (
@@ -82,12 +85,11 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
                   {row.map((skill, i) => (
                     <span
                       key={i}
-                      className="text-[13px] px-1.5 py-0.5 rounded"
+                      className="max-w-full text-[13px] px-1.5 py-0.5 rounded max-sm:wrap-anywhere sm:whitespace-nowrap"
                       style={{
                         background: `${classColor}12`,
                         border: `2px solid ${classColor}30`,
                         color: "#9ca3af",
-                        whiteSpace: "nowrap",
                       }}
                     >
                       {skill.name}
@@ -98,11 +100,11 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
             })()}
           </div>
 
-          <div className="text-right flex items-start gap-2 shrink-0">
+          <div className="text-right flex flex-col sm:flex-row items-end sm:items-start gap-2 shrink-0">
             <div>
               <p className="text-lg font-bold text-gold" style={{ fontFamily: "var(--font-serif)" }}>
                 {t("header.day", { day: state.day })}
-                <span className="text-xs text-gray-500 ml-2">
+                <span className="block sm:inline text-xs text-gray-500 sm:ml-2">
                   {t("action.indicator", { current: state.actionCount + 1, max: 2 })}
                 </span>
               </p>
@@ -115,7 +117,7 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onClose}
-                className="px-2 py-1 text-[10px] rounded border border-gray-700 bg-transparent text-gray-600 cursor-pointer hover:text-gray-400 hover:border-gray-500 transition-colors"
+                className="px-2 py-1 text-[10px] rounded border border-gray-700 bg-transparent text-gray-600 cursor-pointer hover:text-gray-400 hover:border-gray-500 transition-colors max-sm:min-h-11 max-sm:text-xs max-sm:text-gray-400"
               >
                 {t("gameOver.backToDashboard")}
               </motion.button>
@@ -127,7 +129,7 @@ export default function TRPGHeader({ state, playerServant, onClose }: Props) {
         {playerMaster && (
           <div className="mt-3 flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <img src="/Command_Seal.webp" alt="영주" className="w-5 h-5 object-contain" style={{ filter: "brightness(1.2)" }} />
+              <img src="/Command_Seal.webp" alt={uiText("commandSeal", "영주")} className="w-5 h-5 object-contain" style={{ filter: "brightness(1.2)" }} />
               <span className="text-xs text-gray-500">{t("commandSeal.title")}:</span>
               <div className="flex gap-1">
                 {Array.from({ length: 3 }).map((_, i) => (

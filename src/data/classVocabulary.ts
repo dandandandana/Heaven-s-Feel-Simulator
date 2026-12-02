@@ -21,7 +21,25 @@ export const CLASS_VOCABULARY: Partial<Record<ServantClass, ClassVocab>> = {
   Shielder: { weapon: "방패", weaponAlt: "성벽", verb: "막다", verbAlt: "지키다", style: "방어" },
 };
 
-export function getVocab(servantClass: ServantClass): ClassVocab {
+const CHINESE_CLASS_VOCABULARY: Partial<Record<ServantClass, ClassVocab>> = {
+  Saber: { weapon: "剑", weaponAlt: "圣剑", verb: "斩击", verbAlt: "劈下", style: "剑术" },
+  Archer: { weapon: "箭矢", weaponAlt: "投射物", verb: "射击", verbAlt: "贯穿", style: "射术" },
+  Lancer: { weapon: "枪", weaponAlt: "长枪", verb: "突刺", verbAlt: "擦身而过", style: "枪术" },
+  Rider: { weapon: "战车", weaponAlt: "坐骑", verb: "冲锋", verbAlt: "疾驰", style: "骑乘" },
+  Caster: { weapon: "魔术", weaponAlt: "咒文", verb: "术式", verbAlt: "发动", style: "魔术" },
+  Assassin: { weapon: "短刃", weaponAlt: "毒", verb: "潜袭", verbAlt: "无声靠近", style: "暗杀" },
+  Berserker: { weapon: "拳头", weaponAlt: "武器", verb: "猛击", verbAlt: "碾碎", style: "狂乱" },
+  Ruler: { weapon: "旗帜", weaponAlt: "圣物", verb: "宣告", verbAlt: "裁决", style: "裁定" },
+  Avenger: { weapon: "怨念", weaponAlt: "黑焰", verb: "吞噬", verbAlt: "诅咒", style: "复仇" },
+  Shielder: { weapon: "盾", weaponAlt: "城墙", verb: "盾击", verbAlt: "守护", style: "防御" },
+};
+
+export function getVocab(servantClass: ServantClass, lang?: string): ClassVocab {
+  if (lang === "zh-CN") {
+    return CHINESE_CLASS_VOCABULARY[servantClass] ?? {
+      weapon: "武器", weaponAlt: "力量", verb: "进攻", verbAlt: "扑击", style: "战斗",
+    };
+  }
   return CLASS_VOCABULARY[servantClass] ?? {
     weapon: "무기", weaponAlt: "힘", verb: "공격하다", verbAlt: "덮치다", style: "전투",
   };

@@ -32,13 +32,14 @@ export default function MobileTabLayout({ tabs }: Props) {
           <button
             key={tab.id}
             onClick={() => setActiveTab(i)}
-            className="flex-1 flex flex-col items-center py-2 gap-0.5 transition-colors cursor-pointer"
+            aria-pressed={i === activeTab}
+            className="flex-1 min-h-12 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors cursor-pointer"
             style={{
               color: i === activeTab ? "#ffd700" : "#666",
               background: i === activeTab ? "rgba(255,215,0,0.05)" : "transparent",
             }}
           >
-            <span className="text-lg">{tab.icon}</span>
+            <span className="text-lg" aria-hidden="true">{tab.icon}</span>
             <span className="text-[10px] font-medium">{tab.label}</span>
           </button>
         ))}

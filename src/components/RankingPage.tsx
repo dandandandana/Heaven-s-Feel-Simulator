@@ -5,6 +5,8 @@ import { supabase } from "../lib/supabase";
 import { CLASS_COLORS } from "../data/types";
 import type { ServantClass } from "../data/types";
 import { useServantData } from "../contexts/ServantDataContext";
+import { classLabel } from "../i18n/display";
+import { getChineseServantName } from "../data/zhServants";
 import koServants from "../data/servants-ko.json";
 
 // Build Korean name+class → servant ID map (handles duplicate names across classes)
@@ -62,8 +64,8 @@ function RankRow({ rank, displayName, className, countLabel, imageUrl, pct }: {
         )}
       </div>
       <div className="relative flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-100 truncate">{displayName}</p>
-        <p className="text-xs" style={{ color }}>{className}</p>
+        <p className="servant-name text-sm font-medium text-gray-100 truncate" title={displayName}>{displayName}</p>
+        <p className="text-xs" style={{ color }}>{classLabel(className)}</p>
       </div>
       <span className="relative text-sm font-mono font-bold text-gold shrink-0">{countLabel}</span>
     </motion.div>
@@ -72,12 +74,34 @@ function RankRow({ rank, displayName, className, countLabel, imageUrl, pct }: {
 
 
 export default function RankingPage({ onBack }: Props) {
-  const { t } = useTranslation();
-  const { servants } = useServantData();
+  const { t, i18n } = useTranslation();
+  const { servants, byId } = useServantData();
   const [tab, setTab] = useState<Tab>("winner");
   const [data, setData] = useState<Record<Tab, RankEntry[]>>({ winner: [], summon: [], catalyst: [] });
   const [loading, setLoading] = useState(true);
   const [totalWars, setTotalWars] = useState<number | null>(null);
+  const [historicalIds, setHistoricalIds] = useState<Map<string, number>>();
+  const isChinese = i18n.language === "zh-CN";
+
+  useEffect(() => {
+    if (!isChinese || historicalIds) return;
+    let active = true;
+    Promise.allSettled([
+      import("../data/servants-ja.json"),
+      import("../data/servants-en.json"),
+    ]).then((snapshots) => {
+      const lookup = new Map(koNameClassToId);
+      for (const snapshot of snapshots) {
+        if (snapshot.status !== "fulfilled") continue;
+        for (const servant of snapshot.value.default) {
+          const key = `${servant.name}|${servant.class}`;
+          if (!lookup.has(key)) lookup.set(key, servant.id);
+        }
+      }
+      if (active) setHistoricalIds(lookup);
+    });
+    return () => { active = false; };
+  }, [isChinese, historicalIds]);
 
   // Build ID → current language servant lookup
   const servantById = useMemo(() => {
@@ -132,9 +156,12 @@ export default function RankingPage({ onBack }: Props) {
 
   // Resolve display name and image for an entry using current language
   function getDisplay(entry: RankEntry) {
-    if (entry.id !== null) {
-      const s = servantById.get(entry.id);
+    const id = entry.id ?? (isChinese ? historicalIds?.get(`${entry.name}|${entry.class}`) : undefined);
+    if (id != null) {
+      const s = isChinese ? byId.get(id) : servantById.get(id);
       if (s) return { displayName: s.name, imageUrl: s.imageUrl };
+      const historicalName = isChinese && getChineseServantName(id);
+      if (historicalName) return { displayName: historicalName, imageUrl: undefined };
     }
     return { displayName: entry.name, imageUrl: undefined };
   }
@@ -163,7 +190,7 @@ export default function RankingPage({ onBack }: Props) {
             {t("ranking.title")}
           </h2>
           {totalWars !== null && (
-            <span className="text-xs text-gray-500 shrink-0">{t("ranking.totalWars", { count: totalWars.toLocaleString() } as Record<string, string>)}</span>
+            <span className="text-xs text-gray-500 shrink-0">{t("ranking.totalWars", { count: totalWars.toLocaleString(isChinese ? "zh-CN" : undefined) } as Record<string, string>)}</span>
           )}
         </div>
 
@@ -197,7 +224,7 @@ export default function RankingPage({ onBack }: Props) {
                 const { displayName, imageUrl } = getDisplay(entry);
                 return (
                   <RankRow
-                    key={entry.name}
+                    key={`${entry.id ?? entry.name}|${entry.class}`}
                     rank={i + 1}
                     displayName={displayName}
                     className={entry.class}

@@ -101,7 +101,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <LanguageSwitcher />
+      <LanguageSwitcher aboveTabs={phase === "trpg"} />
     </ServantDataProvider>
   );
 }

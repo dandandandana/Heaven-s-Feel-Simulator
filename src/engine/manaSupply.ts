@@ -1,5 +1,11 @@
 import type { AffectionTier } from "./affection";
 import type { PersonalityTag } from "../data/servantPersonality";
+import { getPersonality } from "../data/servantPersonality";
+import type { Servant } from "../data/types";
+import { getChineseServant } from "../data/zhServants";
+import i18n from "i18next";
+import * as zh from "./manaSupply.zh-CN";
+import zhTrpg from "../i18n/locales/zh-CN/trpg.json";
 
 // ─── 결과 타입 ───
 
@@ -45,6 +51,7 @@ export function rollManaSupply(
   tier: AffectionTier,
   servantName: string,
   servantId: number,
+  lang = i18n.language,
 ): ManaSupplyOutcome {
   // 확률표가 없는 경우 (약화 상태로 해금됨 등) neutral 테이블 사용
   const FALLBACK_TABLE: ProbabilityTable = { perfect: 0.05, good: 0.20, normal: 0.45, poor: 0.20, critical_fail: 0.10 };
@@ -63,7 +70,7 @@ export function rollManaSupply(
   }
 
   const effects = RESULT_EFFECTS[result];
-  const narration = getNarration(personality, result, servantName, servantId);
+  const narration = getNarration(personality, result, servantName, servantId, lang);
 
   return {
     result,
@@ -245,18 +252,31 @@ const NARRATION_OVERRIDES: Record<number, Partial<NarrationPool>> = {
   },
 };
 
-function getNarration(personality: PersonalityTag, result: ManaSupplyResult, servantName: string, servantId: number): string {
+function getNarration(personality: PersonalityTag, result: ManaSupplyResult, servantName: string, servantId: number, lang: string): string {
   // 1. 오버라이드 확인
-  const overrides = NARRATION_OVERRIDES[servantId];
+  const overrides = (lang === "zh-CN" ? zh.NARRATION_OVERRIDES : NARRATION_OVERRIDES)[servantId];
   if (overrides?.[result]?.length) {
     const pool = overrides[result]!;
     return pool[Math.floor(Math.random() * pool.length)].replace(/\{name\}/g, servantName);
   }
 
   // 2. 기본 성격 풀
-  const pool = DEFAULT_NARRATIONS[personality][result];
+  const pool = (lang === "zh-CN" ? zh.DEFAULT_NARRATIONS : DEFAULT_NARRATIONS)[personality][result];
   const text = pool[Math.floor(Math.random() * pool.length)];
   return text.replace(/\{name\}/g, servantName);
+}
+
+export function localizeManaSupplyNarration(narration: string, servant: Servant, result: string, lang = i18n.language): string {
+  if (lang !== "zh-CN" || !Object.hasOwn(RESULT_EFFECTS, result)) return narration;
+
+  const outcome = result as ManaSupplyResult;
+  const personality = getPersonality(servant.id, servant.class);
+  const koOverride = NARRATION_OVERRIDES[servant.id]?.[outcome];
+  const zhOverride = zh.NARRATION_OVERRIDES[servant.id]?.[outcome];
+  const koPool = koOverride?.length ? koOverride : DEFAULT_NARRATIONS[personality][outcome];
+  const zhPool = zhOverride?.length ? zhOverride : zh.DEFAULT_NARRATIONS[personality][outcome];
+  const variant = koPool.findIndex(template => template.replace(/\{name\}/g, servant.name) === narration);
+  return zhPool[variant]?.replace(/\{name\}/g, getChineseServant(servant).name) ?? narration;
 }
 
 // ─── 결과 표시용 라벨 ───
@@ -283,6 +303,14 @@ export const RESULT_LABELS_JA: Record<ManaSupplyResult, string> = {
   normal: "普通",
   poor: "不満足",
   critical_fail: "致命的失敗",
+};
+
+export const RESULT_LABELS_ZH: Record<ManaSupplyResult, string> = {
+  perfect: zhTrpg.manaSupply.perfect,
+  good: zhTrpg.manaSupply.good,
+  normal: zhTrpg.manaSupply.normal,
+  poor: zhTrpg.manaSupply.poor,
+  critical_fail: zhTrpg.manaSupply.critical_fail,
 };
 
 export const RESULT_COLORS: Record<ManaSupplyResult, string> = {

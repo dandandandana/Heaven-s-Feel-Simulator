@@ -3,8 +3,7 @@ import { motion } from "framer-motion";
 import type { Servant } from "../../data/types";
 import { useTRPGGame } from "../../hooks/useTRPGGame";
 import { getMovablePositions } from "../../engine/map";
-import { getSkillPrefixes } from "../../i18n/skillKeys";
-import i18n from "../../i18n";
+import { getWarSkillPrefixes } from "../../i18n/skillKeys";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import TRPGHeader from "./TRPGHeader";
 import TRPGMap from "./TRPGMap";
@@ -69,7 +68,7 @@ export default function TRPGGame({ participants, playerServant, onClose }: Props
   // 플레이어 사망 시 즉시 게임 오버이므로 자동 진행 불필요
 
   // #2: 이동 선택 시 도달 가능 타일 계산
-  const prefixes = useMemo(() => getSkillPrefixes(i18n.language), []);
+  const prefixes = useMemo(() => getWarSkillPrefixes(), []);
   const reachableTiles = useMemo(() => {
     if (state.phase !== "movementSelection" || !playerMaster) return undefined;
     if (state.day >= 7) return undefined; // 7일차+: 강제 이동, 타일 선택 불가

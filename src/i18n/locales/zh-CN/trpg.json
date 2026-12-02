@@ -1,0 +1,211 @@
+{
+  "title": "手动战斗模式",
+  "header": {
+    "day": "第 {{day}} 夜",
+    "seals": "令咒 {{count}} 划",
+    "position": "所在地点：{{tile}}"
+  },
+  "skill": {
+    "atkBoost": "{{name}}发动「{{skill}}」，攻击得到强化。",
+    "defBoost": "{{name}}发动「{{skill}}」，防御得到强化。",
+    "charm": "{{name}}发动「{{skill}}」，魅惑了对手。",
+    "survival": "{{name}}凭借「{{skill}}」挺过了致命一击。"
+  },
+  "intent": {
+    "title": "选择行动",
+    "hunt": "狩猎",
+    "huntDesc": "主动搜寻敌方从者",
+    "guard": "警戒",
+    "guardDesc": "保持戒备，交战时获得 10% 加成",
+    "hide": "隐匿",
+    "hideDesc": "隐去身形，避开敌方侦察"
+  },
+  "movement": {
+    "title": "选择目的地",
+    "current": "当前位置",
+    "stay": "原地待命",
+    "ridingBonus": "骑乘加成：可移动两格",
+    "mapSelect": "在地图上选择要前往的地点"
+  },
+  "encounter": {
+    "title": "遭遇敌人！",
+    "ambushTitle": "奇袭！",
+    "ambushMessage": "成功奇袭了正在隐匿的{{class}}！",
+    "message": "遭遇了{{class}}职阶的从者！",
+    "fight": "迎战",
+    "escape": "撤退",
+    "escapeChance": "撤退成功率 {{chance}}%",
+    "winRate": "胜率 {{rate}}%",
+    "sealEscape": "使用令咒撤退（必定成功）",
+    "sealBoost": "以令咒强化（战力 +30%）",
+    "sealNP": "以令咒全力解放宝具",
+    "noEscape": "第 7 天起无法撤退！",
+    "escapePenalty": "{{name}}因撤退受到惩罚，参数 −{{penalty}}"
+  },
+  "combat": {
+    "title": "交战结果",
+    "victory": "{{name}}获胜！",
+    "defeat": "战败……",
+    "draw": "平局，双方均存活",
+    "winRate": "胜率 {{rate}}%"
+  },
+  "survivors": {
+    "title": "存活从者",
+    "unknown": "???",
+    "classRevealed": "{{class}}（???）",
+    "alive": "存活",
+    "dead": "已退场",
+    "you": "我方"
+  },
+  "commandSeal": {
+    "title": "令咒",
+    "remaining": "余 {{count}} 划",
+    "boost": "战力强化（+30%）",
+    "escape": "强制撤退（成功率 100%）",
+    "npFullPower": "全力解放宝具（宝具加成翻倍）",
+    "madControl": "压制狂化"
+  },
+  "defeatEscape": {
+    "title": "败局将至！",
+    "message": "再战下去恐怕要落败了。要尝试撤退吗？",
+    "tryEscape": "撤退（{{chance}}%），参数将降低",
+    "sealEscape": "使用令咒撤退（必定成功），参数将降低",
+    "refusedMessage": "{{name}}不肯撤退，选择继续战斗！（对御主的信赖过低）"
+  },
+  "playerEscaped": {
+    "title": "撤退成功",
+    "message": "已成功脱离战斗。",
+    "sealMessage": "借助令咒，成功脱离战斗。"
+  },
+  "forcedBridge": {
+    "title": "强制集结",
+    "message": "从第 7 天起，所有从者将被强制召至冬木大桥，无法撤退。",
+    "gather": "圣杯的力量在冬木大桥汇聚……所有英灵都被召往最后的战场。"
+  },
+  "action": {
+    "indicator": "行动 {{current}} / {{max}}"
+  },
+  "enemyEscaped": {
+    "title": "敌人已撤退",
+    "message": "{{name}}逃脱了！",
+    "sealMessage": "{{name}}借助令咒逃脱了！"
+  },
+  "counterSeal": {
+    "title": "敌方御主准备动用令咒！",
+    "message": "敌方御主即将动用令咒。要用你的令咒反制吗？",
+    "decline": "不用令咒",
+    "enemySeals": "敌方令咒"
+  },
+  "map": {
+    "title": "冬木市地图"
+  },
+  "area": {
+    "leyline": "灵脉：魔术师获得阵地建造加成",
+    "stealth": "适合隐匿：被发现概率 −10%",
+    "encounter": "容易遭遇敌人",
+    "neutral": "中立地带：交战概率降低",
+    "exposed": "开阔地带：隐匿受限，弓兵获得 5% 加成"
+  },
+  "log": {
+    "encounter": "{{class}}在{{tile}}遇上了{{enemyClass}}。",
+    "ambush": "{{name}}从暗处现身，发动奇袭！",
+    "ambushDetection": "发现了正在隐匿的{{name}}！",
+    "antiMagic": "{{name}}凭借对魔力挡下了魔术攻击。",
+    "specialAttack": "{{attacker}}解放真名——「{{np}}」！对{{target}}发动特攻！",
+    "commandSeal": "御主使用了令咒（{{type}}）。",
+    "commandSealWithClass": "{{class}}的御主使用了令咒（{{type}}）。",
+    "quietNight": "第 {{day}} 夜，平安无事。",
+    "draw": "{{a}}与{{b}}未分胜负。",
+    "victory": "{{winner}}击败了{{loser}}。",
+    "escapeSuccess": "{{name}}成功撤退。",
+    "escapeFail": "{{name}}撤退失败！",
+    "sealEscape": "{{name}}借助令咒成功撤退！",
+    "escapeRecovery": "{{name}}已恢复，撤退惩罚解除。",
+    "npDeploy": "{{name}}解放了宝具「{{np}}」！",
+    "noEscape": "从第 7 天起无法撤退！",
+    "playerDetected": "隐匿时被{{seeker}}发现了！",
+    "detected": "{{seeker}}发现了{{hider}}！",
+    "madDisobey": "{{name}}的狂化发动，放弃「{{originalIntent}}」，转而「{{overriddenIntent}}」。",
+    "madDisobeyClass": "{{class}}的狂化发动，放弃「{{originalIntent}}」，转而「{{overriddenIntent}}」。",
+    "aiCombatSameTile": "{{classA}}与{{classB}}正在{{tile}}交战！",
+    "aiCombatAdjacent": "附近传来战斗的声响……（{{classA}}对阵{{classB}}）",
+    "aiCombatDistant": "远处有魔力波动……",
+    "elimination": "{{name}}已退场。",
+    "independentAction": "凭借「单独行动」，{{name}}还能维持现界 {{days}} 天。",
+    "gameOver": "圣杯战争落幕，{{winner}}获胜。",
+    "affectionChange": "{{name}}对御主的好感度变化：{{delta}}",
+    "commandRefusal": "{{name}}拒绝了命令！（{{ordered}} → {{actual}}）",
+    "manaSupply": "魔力供给（{{name}}）：{{result}}。{{narration}}",
+    "allianceFormed": "{{nameA}}与{{nameB}}结成同盟。",
+    "betrayal": "{{betrayer}}背叛了{{victim}}！",
+    "nightStatus": "{{message}}"
+  },
+  "nightEnd": {
+    "title": "这一夜结束了",
+    "continue": "下一夜 →"
+  },
+  "gameOver": {
+    "title": "圣杯战争结束",
+    "victory": "圣杯战争胜利！",
+    "defeat": "战败……",
+    "winnerMessage": "第 {{days}} 天，{{name}}夺得圣杯。",
+    "loserMessage": "你的从者已经退场。",
+    "fallen": "你已倒下。",
+    "backToDashboard": "返回参战阵容",
+    "playAgain": "再战一次"
+  },
+  "sealBoost": "{{name}}的御主动用了令咒，战力提升！",
+  "npFullPower": "{{name}}在御主的令咒下全力解放宝具「{{np}}」！",
+  "detectedPenalty": "{{name}}因行踪暴露而受到惩罚。",
+  "territoryBonus": "{{name}}的「阵地建造」生效。",
+  "territoryCreation": "{{name}}的「阵地建造 {{rank}}」生效，获得战斗加成！",
+  "specialAttack": "{{attacker}}的「{{npName}}」对{{defender}}触发特攻！（{{traits}}，{{multiplier}}）",
+  "startTRPG": "手动战斗",
+  "startTRPGDesc": "亲自为从者下达指令，在冬木市争夺圣杯。",
+  "tips": {
+    "title": "战斗指南",
+    "npDeploy": "解放宝具消耗令咒。战力加成取决于宝具等级（C 级 +10%，A 级 +17.5%，EX 级 +20%）。",
+    "specialAttack": "敌方具有对应特性时自动触发特攻，胜率提升 7.5%～22.5%。",
+    "escape": "撤退的基础成功率为 50%，受双方敏捷、幸运之差影响。「骑乘」和「气息遮断」可提供加成。",
+    "noEscapeDay7": "第 7 天起，所有从者集结于冬木大桥，无法再撤退。",
+    "guard": "警戒时，交战可获得 10% 防御加成。",
+    "ambush": "暗匿者狩猎时，按「气息遮断」等级判定奇袭。成功则胜率 +20%。",
+    "antiMagic": "凭借「对魔力」，剑士、枪兵和弓兵对阵魔术师时可获得加成。",
+    "territory": "在同一地点停留至少 2 回合，「阵地建造」可提供战斗加成。"
+  },
+  "affectionNotification": {
+    "label": "与御主的关系",
+    "delta": "{{tierLabel}}{{delta}}"
+  },
+  "manaSupply": {
+    "title": "魔力供给",
+    "prompt": "要向从者供给魔力吗？",
+    "promptWithName": "{{name}}似乎很信赖你。要供给魔力吗？",
+    "promptWeakness": "战败后，{{name}}十分虚弱。要试着供给魔力，帮助从者恢复吗？",
+    "supply": "供给魔力",
+    "skip": "跳过",
+    "resultTitle": "魔力供给结果",
+    "perfect": "十分满意",
+    "good": "满意",
+    "normal": "普通",
+    "poor": "不满意",
+    "critical_fail": "严重失败",
+    "statChange": "战力 {{delta}}",
+    "affectionChange": "{{tierLabel}}{{delta}}",
+    "continue": "继续"
+  },
+  "affection": {
+    "hostile": "敌对",
+    "wary": "戒备",
+    "neutral": "中立",
+    "trusting": "信赖",
+    "intimate": "亲密",
+    "devoted": "献身"
+  },
+  "spectating": "观战中……",
+  "tabs": {
+    "status": "战况",
+    "log": "记录",
+    "servant": "我的从者"
+  }
+}

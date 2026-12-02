@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import type { Servant } from "../data/types";
 import { getServantTotalScore } from "../data/types";
 import type {
@@ -26,8 +27,11 @@ import { rollManaSupply } from "./manaSupply";
 import { processServantSkills, getPassiveModifiers, getSkillWinRateBonus } from "./activeSkills";
 // alliance module — placeholder, 추후 활성화
 // import { rollAllianceFormation, checkBetrayal, areAllied, removeFromAlliances } from "./alliance";
-import { fixParticles } from "../utils/josa";
 import * as log from "./logGenerator";
+import { displayServant } from "./displayText";
+import {
+  AFFECTION_MESSAGES, NIGHT_AFFECTION_MESSAGES, PENALTY_MESSAGES, renderRefusalMessage, renderTrpgMessage,
+} from "./trpgNarrativeText";
 
 // ─── 초기 상태 생성 ───
 
@@ -165,12 +169,12 @@ function processCombatOutcome(
       const newTier = getTier(newAff);
       if (playerWon) {
         battleAffNotification = {
-          message: fixParticles(`전투를 승리했다! ${playerServant.name}은(는) 마스터를 더욱 깊이 신뢰하게 된다.`),
+          message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.battleWon),
           delta: affDelta, tier: newTier,
         };
       } else {
         battleAffNotification = {
-          message: fixParticles(`${playerServant.name}은(는) 패배에 불안한 표정을 짓고 있다.`),
+          message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.battleLost),
           delta: affDelta, tier: newTier,
         };
       }
@@ -232,7 +236,7 @@ function processCombatOutcome(
   newLogs.push(log.logCombatResult(
     state.day,
     result.winner?.name ?? playerServant.name,
-    result.loser?.name ?? "",
+    result.loser?.name ?? (i18n.language === "zh-CN" && result.isDraw ? result.descriptionParams.b ?? "" : ""),
     result.isDraw,
     result.winner?.id,
     result.loser?.id,
@@ -330,8 +334,7 @@ function handleSelectIntent(state: TRPGGameState, intent: Intent, prefixes: Skil
     finalIntent = getRefusalOverrideIntent(personality);
     refused = true;
     newLogs.push(log.logCommandRefusal(state.day, playerServant.name, intent, finalIntent, playerServant.id));
-    const intentKoRef: Record<string, string> = { hunt: "사냥", guard: "경계", hide: "은신" };
-    refusalMessage = fixParticles(`${playerServant.name}은(는) 명령을 거부했다! (${intentKoRef[intent] ?? intent} → ${intentKoRef[finalIntent] ?? finalIntent})`);
+    refusalMessage = renderRefusalMessage(playerServant, intent, finalIntent);
   }
 
   // 광화 체크 (거부되지 않은 경우에만)
@@ -360,13 +363,13 @@ function handleSelectIntent(state: TRPGGameState, intent: Intent, prefixes: Skil
     masters = updateMaster(masters, state.playerServantId, { affection: newAffection });
     newLogs.push(log.logAffectionChange(state.day, playerServant.name, affDelta, playerServant.id));
     const newTier = getTier(newAffection);
-    const positiveMsg = fixParticles(`${playerServant.name}은(는) 마스터의 방침을 마음에 들어하는 듯 하다.`);
-    const negativeMsg = fixParticles(`${playerServant.name}은(는) 이번 마스터의 선택이 마음에 들지 않는 눈치다.`);
+    const positiveMsg = renderTrpgMessage(playerServant, AFFECTION_MESSAGES.likedOrder);
+    const negativeMsg = renderTrpgMessage(playerServant, AFFECTION_MESSAGES.dislikedOrder);
     affNotification = { message: affDelta > 0 ? positiveMsg : negativeMsg, delta: affDelta, tier: newTier };
   } else {
     const currentTier = getTier(playerMaster.affection);
     affNotification = {
-      message: fixParticles(`${playerServant.name}은(는) 별말 없이 마스터의 명령을 따랐다.`),
+      message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.followedOrder),
       delta: 0,
       tier: currentTier,
     };
@@ -523,7 +526,7 @@ function handleEncounterDecision(state: TRPGGameState, fight: boolean, prefixes:
           escapedEnemyId: enemyId,
           phase: "playerEscaped",
           lastAffectionNotification: {
-            message: fixParticles(`${playerServant.name}은(는) 마스터의 판단에 안도한 듯 하다.`),
+            message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.escaped),
             delta: escDelta,
             tier: escTier,
           },
@@ -664,7 +667,7 @@ function handleUseCommandSeal(state: TRPGGameState, sealType: string, prefixes: 
       escapedViaSeal: true,
       phase: "playerEscaped",
       lastAffectionNotification: {
-        message: fixParticles(`${sealEscServant.name}은(는) 마스터의 판단에 안도한 듯 하다.`),
+        message: renderTrpgMessage(sealEscServant, AFFECTION_MESSAGES.escaped),
         delta: sealEscDelta,
         tier: sealEscTier,
       },
@@ -883,7 +886,7 @@ function handleDefeatEscapeDecision(state: TRPGGameState, useSeal: boolean, pref
       escapedViaSeal: true,
       phase: "playerEscaped",
       lastAffectionNotification: {
-        message: fixParticles(`위기를 넘겼다. ${playerServant.name}은(는) 마스터의 판단에 안도한 듯 하다.`),
+        message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.escapedDefeat),
         delta: defSealDelta,
         tier: defSealTier,
       },
@@ -907,7 +910,7 @@ function handleDefeatEscapeDecision(state: TRPGGameState, useSeal: boolean, pref
       isFinished: true,
       winnerId: null,
       lastAffectionNotification: {
-        message: fixParticles(`${playerServant.name}은(는) 후퇴를 거부하고 싸움을 속행한다! (마스터 신뢰: 낮음)`),
+        message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.refusedRetreat),
         delta: 0,
         tier,
       },
@@ -935,7 +938,7 @@ function handleDefeatEscapeDecision(state: TRPGGameState, useSeal: boolean, pref
       escapedEnemyId: enemyId,
       phase: "playerEscaped",
       lastAffectionNotification: {
-        message: fixParticles(`위기를 넘겼다. ${playerServant.name}은(는) 마스터의 판단에 안도한 듯 하다.`),
+        message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.escapedDefeat),
         delta: defEscDelta,
         tier: defEscTier,
       },
@@ -1171,7 +1174,8 @@ function handleResolveAI(state: TRPGGameState, prefixes: SkillPrefixes): TRPGGam
 
       // 거리별 로그
       const dist = getDistanceBetween(playerMaster.position, currentMaster.position);
-      newLogs.push(log.logAICombatNews(state.day, sA.class, sB.class, "", dist));
+      const tileName = i18n.language === "zh-CN" ? currentMaster.position : "";
+      newLogs.push(log.logAICombatNews(state.day, sA.class, sB.class, tileName, dist));
 
       break; // 한 서번트는 한 번만 전투
     }
@@ -1261,48 +1265,21 @@ function handleResolveAI(state: TRPGGameState, prefixes: SkillPrefixes): TRPGGam
   const playerMasterForStatus = masters.find(m => m.isPlayer && m.isAlive);
   if (playerMasterForStatus) {
     const playerServantForStatus = state.servantMap[state.playerServantId];
-    const sName = playerServantForStatus.name;
     const statusTier = getTier(playerMasterForStatus.affection);
 
     // 페널티 상태 메시지
     if (playerMasterForStatus.escapePenalty > 0) {
-      const penaltyMsgs = [
-        fixParticles(`${sName}은(는) 패배의 여파로 고통스러워 하고 있다.`),
-        fixParticles(`${sName}은(는) 아직 영기 손상을 입은 상태다.`),
-        fixParticles(`${sName}의 마력 흐름이 불안정하다. 영핵에 금이 간 것 같다.`),
-      ];
-      const penaltyMsg = penaltyMsgs[Math.floor(Math.random() * penaltyMsgs.length)];
+      const variant = PENALTY_MESSAGES[Math.floor(Math.random() * PENALTY_MESSAGES.length)];
+      const penaltyMsg = renderTrpgMessage(playerServantForStatus, variant);
       newLogs.push({ day: state.day, phase: "status", key: "trpg:log.nightStatus", params: { message: penaltyMsg }, servantRefs: { name: playerServantForStatus.id } });
     }
 
     // 호감도 상태 메시지 (40% 확률)
     if (Math.random() < 0.4) {
-      const affectionStatusMsgs: Partial<Record<typeof statusTier, string[]>> = {
-        hostile: [
-          fixParticles(`${sName}은(는) 마스터를 적대하고 있다. 조심해야 할 것 같다.`),
-          fixParticles(`${sName}의 눈빛에서 경계심이 사라지지 않는다.`),
-        ],
-        wary: [
-          fixParticles(`아직 ${sName}은(는) 마스터를 신뢰하지 못한다.`),
-          fixParticles(`${sName}은(는) 마스터와 거리를 유지하고 있다.`),
-        ],
-        neutral: [
-          fixParticles(`${sName}은(는) 마스터와 보통의 관계를 유지하고 있다.`),
-        ],
-        trusting: [
-          fixParticles(`${sName}은(는) 마스터를 신뢰하고 있다.`),
-          fixParticles(`${sName}은(는) 마스터의 옆에서 안정적으로 행동하고 있다.`),
-        ],
-        intimate: [
-          fixParticles(`${sName}은(는) 마스터와 깊은 유대를 쌓고 있다.`),
-        ],
-        devoted: [
-          fixParticles(`${sName}은(는) 마스터를 위해서라면 무엇이든 하겠다고 다짐하고 있다.`),
-        ],
-      };
-      const pool = affectionStatusMsgs[statusTier];
+      const pool = NIGHT_AFFECTION_MESSAGES[statusTier];
       if (pool) {
-        const msg = pool[Math.floor(Math.random() * pool.length)];
+        const variant = pool[Math.floor(Math.random() * pool.length)];
+        const msg = renderTrpgMessage(playerServantForStatus, variant);
         newLogs.push({ day: state.day, phase: "status", key: "trpg:log.nightStatus", params: { message: msg }, servantRefs: { name: playerServantForStatus.id } });
       }
     }
@@ -1340,7 +1317,7 @@ function handleManaSupply(state: TRPGGameState): TRPGGameState {
   const personality = getPersonality(playerServant.id, playerServant.class);
   const tier = getTier(playerMaster.affection);
 
-  const outcome = rollManaSupply(personality, tier, playerServant.name, playerServant.id);
+  const outcome = rollManaSupply(personality, tier, displayServant(playerServant).name, playerServant.id);
 
   let masters = [...state.masters];
   const newLogs: LogEntry[] = [];
@@ -1362,8 +1339,8 @@ function handleManaSupply(state: TRPGGameState): TRPGGameState {
   const newTierAfterMana = getTier(newAffection);
   const manaAffNotification = outcome.affectionDelta !== 0 ? {
     message: outcome.affectionDelta > 0
-      ? fixParticles(`${playerServant.name}은(는) 마력공급에 만족한 듯 하다.`)
-      : fixParticles(`${playerServant.name}은(는) 이번 마력공급이 마음에 들지 않은 눈치다.`),
+      ? renderTrpgMessage(playerServant, AFFECTION_MESSAGES.likedMana)
+      : renderTrpgMessage(playerServant, AFFECTION_MESSAGES.dislikedMana),
     delta: outcome.affectionDelta,
     tier: newTierAfterMana,
   } : null;
@@ -1410,7 +1387,7 @@ function handleBetrayalDecision(state: TRPGGameState, useSeal: boolean): TRPGGam
       masters,
       phase: "nightEnd",
       lastAffectionNotification: {
-        message: fixParticles(`영주의 힘으로 ${playerServant.name}을(를) 강제로 제어했다. 그러나 ${playerServant.name}의 눈빛이 더욱 차가워졌다.`),
+        message: renderTrpgMessage(playerServant, AFFECTION_MESSAGES.betrayalControlled),
         delta: sealDelta,
         tier: newTier,
       },

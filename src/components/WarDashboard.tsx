@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import type { GrailWarResult } from "../hooks/useGrailWar";
 import type { Servant } from "../data/types";
 import { getServantTotalScore, calcWinRate, CLASS_COLORS, APP_VERSION } from "../data/types";
+import { classLabel } from "../i18n/display";
+import { uiText } from "../i18n/uiText";
 import { useServantResolver } from "../contexts/ServantDataContext";
 import ServantCard from "./ServantCard";
 
@@ -46,8 +48,8 @@ function WinRateBar({ servant: rawServant, enemyScore, winRate, index }: { serva
       {/* Info + bar */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-xs text-gray-300 truncate">
-            <span className="text-magic-red font-bold mr-1">vs</span>
+          <span className="servant-name text-xs text-gray-300 truncate">
+            <span className="text-magic-red font-bold mr-1">{uiText("versus", "vs")}</span>
             {servant.name}
             <span className="text-gray-600 font-mono ml-1">({enemyScore.toFixed(1)})</span>
           </span>
@@ -81,8 +83,10 @@ export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRank
   const resolve = useServantResolver();
 
   useEffect(() => {
-  const handler = (e: KeyboardEvent) => {
-    if (e.key === "Enter") onReroll();
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
+      if (e.target instanceof HTMLElement && e.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
+      onReroll();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -123,7 +127,7 @@ export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRank
         <p className="text-gray-500 text-sm 2xl:text-base">{t("dashboard.summoned")}</p>
         {war.hasExtraInvasion && war.extraServant && (
           <p className="text-sm mt-2 font-bold" style={{ color: "#9333ea" }}>
-            {t("dashboard.grailError", { name: resolve(war.extraServant).name, class: war.extraServant.class })}
+            {t("dashboard.grailError", { name: resolve(war.extraServant).name, class: classLabel(war.extraServant.class) })}
           </p>
         )}
       </motion.div>
@@ -259,7 +263,7 @@ export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRank
       </div>
 
       {/* Actions */}
-      <div className="flex flex-col items-center gap-3 pb-24" style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+      <div className="flex flex-col items-center gap-3 pb-4 md:pb-24" style={{ marginTop: "1rem", marginBottom: "1rem" }}>
         <div className="flex gap-4">
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -301,7 +305,7 @@ export default function WarDashboard({ war, onReroll, onCatalyst, onHome, onRank
       </div>
 
       {/* Version + GitHub credit */}
-      <div className="fixed bottom-4 right-4 text-gray-700 text-xs flex items-center gap-2">
+      <div className="md:fixed md:bottom-4 md:right-4 self-end text-gray-700 text-xs flex items-center gap-2">
         <span>{APP_VERSION}</span>
         <span className="text-gray-800">|</span>
         <a

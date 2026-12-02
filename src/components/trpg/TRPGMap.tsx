@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { TRPGGameState, TileId } from "../../engine/types";
 import { TILES, getTileNames, getAreaEffect } from "../../engine/map";
+import { classLabel } from "../../i18n/display";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import MapTile from "./MapTile";
 import type { OccupantInfo } from "./MapTile";
@@ -36,7 +37,7 @@ export default function TRPGMap({ state, highlightTiles, onTileClick }: Props) {
         const servant = state.servantMap[m.servantId];
         const resolved = servant ? resolve(servant) : null;
         existing.occupants.push({
-          label: info.knownClass,
+          label: classLabel(info.knownClass),
           imageUrl: resolved?.imageUrl ?? undefined,
         });
       } else {
@@ -67,7 +68,7 @@ export default function TRPGMap({ state, highlightTiles, onTileClick }: Props) {
               playerImageUrl={isPlayerHere ? playerImageUrl : undefined}
               occupants={occupant?.occupants ?? []}
               isHighlighted={isHighlighted}
-              onClick={onTileClick ? () => onTileClick(tile.id) : undefined}
+              onClick={onTileClick && isHighlighted ? () => onTileClick(tile.id) : undefined}
             />
           );
         })}

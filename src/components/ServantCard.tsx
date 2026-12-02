@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { Servant } from "../data/types";
 import { CLASS_COLORS } from "../data/types";
+import { classLabel } from "../i18n/display";
 import { useServantResolver } from "../contexts/ServantDataContext";
 
 interface Props {
@@ -38,7 +39,7 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
           boxShadow: isPlayer ? "0 0 20px rgba(255,215,0,0.15)" : undefined,
         }}
       >
-        <div className="flex items-center gap-4 2xl:gap-5">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 2xl:gap-5">
           {/* Face image */}
           <div
             className="w-16 h-16 2xl:w-20 2xl:h-20 rounded-full overflow-hidden shrink-0 border-2"
@@ -52,14 +53,14 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
           </div>
 
           {/* Info */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-5rem)]">
             <div className="text-[0.65rem] 2xl:text-xs tracking-[0.15em] uppercase font-bold mb-1" style={{ color: classColor }}>
-              {servant.class}
+              {classLabel(servant.class)}
             </div>
-            <h3 className="text-base 2xl:text-lg font-bold text-white truncate">{servant.name}</h3>
+            <h3 className="servant-name text-base 2xl:text-lg font-bold text-white max-sm:wrap-anywhere sm:truncate">{servant.name}</h3>
             {/* NP with ruby */}
             <div className="mt-1">
-              <ruby className="text-xs 2xl:text-sm text-gray-400">
+              <ruby className="text-xs 2xl:text-sm text-gray-400 max-sm:max-w-full max-sm:wrap-anywhere">
                 {servant.noblePhantasm.name}
                 <rp>(</rp><rt className="text-gray-500">{servant.noblePhantasm.ruby}</rt><rp>)</rp>
               </ruby>
@@ -67,7 +68,7 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
           </div>
 
           {/* Stats summary */}
-          <div className="shrink-0 grid grid-cols-2 gap-x-3 2xl:gap-x-4 gap-y-0.5 text-[0.7rem] 2xl:text-xs">
+          <div className="shrink-0 grid grid-cols-2 max-sm:w-full max-sm:grid-cols-3 gap-x-3 2xl:gap-x-4 gap-y-0.5 text-[0.7rem] 2xl:text-xs">
             {STAT_KEYS.map((key) => (
               <div key={key} className="flex">
                 <span className="text-gray-600" style={{ width: "2.2em" }}>{t(`card.stats.${key}`)}</span>
@@ -79,9 +80,14 @@ export default function ServantCard({ servant: rawServant, isPlayer, index = 0 }
 
         {/* Expand indicator */}
         <div className="text-center mt-2">
-          <span className="text-gray-600 text-[0.65rem]">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-label={`${servant.name} ${t(expanded ? "card.collapse" : "card.expand")}`}
+            className="text-gray-600 text-[0.65rem] max-sm:min-h-8 px-3 cursor-pointer"
+          >
             {expanded ? t("card.collapse") : t("card.expand")}
-          </span>
+          </button>
         </div>
       </motion.div>
 

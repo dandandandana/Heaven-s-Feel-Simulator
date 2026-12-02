@@ -11,6 +11,9 @@
  * `getAffinityDialogue(idA, idB, lang)` 형태로 전환 가능
  */
 
+import i18n from "i18next";
+import chinesePairs from "./affinity-zh-CN.json";
+
 // ─── 타입 ───
 
 export interface AffinityPair {
@@ -1784,6 +1787,10 @@ const PAIR_MAP = new Map<string, AffinityPair>();
 for (const pair of AFFINITY_PAIRS) {
   PAIR_MAP.set(pairKey(pair.ids[0], pair.ids[1]), pair);
 }
+const CHINESE_PAIR_MAP = new Map<string, AffinityPair>();
+for (const pair of chinesePairs as unknown as AffinityPair[]) {
+  CHINESE_PAIR_MAP.set(pairKey(pair.ids[0], pair.ids[1]), pair);
+}
 
 // ─── 공개 API ───
 
@@ -1792,7 +1799,8 @@ for (const pair of AFFINITY_PAIRS) {
  * @returns AffinityPair | undefined
  */
 export function getAffinityDialogue(idA: number, idB: number): AffinityPair | undefined {
-  return PAIR_MAP.get(pairKey(idA, idB));
+  const pairs = i18n.language === "zh-CN" ? CHINESE_PAIR_MAP : PAIR_MAP;
+  return pairs.get(pairKey(idA, idB));
 }
 
 /** 등록된 모든 인연 쌍 수 */

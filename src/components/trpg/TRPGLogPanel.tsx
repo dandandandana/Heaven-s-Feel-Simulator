@@ -2,6 +2,9 @@ import { useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { TRPGGameState, LogEntry } from "../../engine/types";
 import type { Servant } from "../../data/types";
+import { useServantResolver } from "../../contexts/ServantDataContext";
+import { localizeLogParams } from "../../engine/displayText";
+import { uiText } from "../../i18n/uiText";
 
 interface Props {
   state: TRPGGameState;
@@ -21,7 +24,9 @@ const PHASE_COLORS: Record<string, string> = {
 };
 
 export default function TRPGLogPanel({ state }: Props) {
-  const { t } = useTranslation("trpg");
+  const { t, i18n } = useTranslation(["trpg", "simulation", "common"]);
+  const resolve = useServantResolver();
+  const night = t("header.day", { day: state.day });
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export default function TRPGLogPanel({ state }: Props) {
       if (seen.has(id) || !revealedIds.has(id)) continue;
       seen.add(id);
       const s = state.servantMap[id];
-      if (s) result.push(s);
+      if (s) result.push(i18n.language === "zh-CN" ? resolve(s) : s);
     }
     return result;
   }
@@ -61,7 +66,7 @@ export default function TRPGLogPanel({ state }: Props) {
   return (
     <div className="w-full max-w-2xl mb-4">
       <p className="text-xs text-gray-500 text-center mb-2 uppercase tracking-wider">
-        {t("header.day", { day: state.day })} — Log
+        {uiText("logHeading", `${night} — Log`, { night })}
       </p>
       <div
         ref={scrollRef}
@@ -92,7 +97,7 @@ export default function TRPGLogPanel({ state }: Props) {
               )}
               <p className="text-xs min-w-0" style={{ color }}>
                 <span className="text-gray-700 mr-1">[{entry.day}]</span>
-                {t(entry.key, entry.params)}
+                {t(entry.key, localizeLogParams(entry, state.servantMap, i18n.language))}
               </p>
             </div>
           );

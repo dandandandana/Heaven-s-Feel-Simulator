@@ -5,6 +5,8 @@ import type { Servant } from "../data/types";
 import { CLASS_COLORS } from "../data/types";
 import { useServantResolver } from "../contexts/ServantDataContext";
 import MagicCircle from "./MagicCircle";
+import { classLabel } from "../i18n/display";
+import { uiText } from "../i18n/uiText";
 
 interface Props {
   servant: Servant;
@@ -52,7 +54,9 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
   // Enter key to skip entirely
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Enter") onSkip();
+      if (e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
+      if (e.target instanceof HTMLElement && e.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
+      onSkip();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -131,7 +135,7 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
                   }}
                 >
                   <div className="text-center">
-                    <img src="/7999.png" alt="Holy Grail" className="w-24 h-24 mx-auto mb-4 animate-pulse-glow object-contain" />
+                    <img src="/7999.png" alt={uiText("grail", "Holy Grail")} className="w-24 h-24 mx-auto mb-4 animate-pulse-glow object-contain" />
                     <div className="text-sm tracking-[0.3em] uppercase" style={{ color: classColor, fontFamily: "var(--font-serif)" }}>
                       {t("gacha.servant")}
                     </div>
@@ -152,7 +156,7 @@ export default function GachaAnimation({ servant: rawServant, isExtraInvasion, o
                     className="w-full text-center py-2 mb-3 text-xs tracking-[0.2em] uppercase font-bold"
                     style={{ color: classColor, borderBottom: `1px solid ${classColor}44` }}
                   >
-                    {servant.class}
+                    {classLabel(servant.class)}
                   </div>
 
                   {/* Face image */}

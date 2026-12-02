@@ -43,6 +43,11 @@ export const TILE_NAMES: Record<string, Record<TileId, string>> = {
     forest: "森🌲", bridge: "冬木大橋🌉", downtown: "市街地🏢",
     port: "港🚢", church: "教会⛪", park: "河川敷公園🏞️",
   },
+  "zh-CN": {
+    ryuudou: "柳洞寺⛩️", miyama: "深山町住宅区🏘️", school: "学校🏫",
+    forest: "树林🌲", bridge: "冬木大桥🌉", downtown: "市区🏢",
+    port: "港口🚢", church: "教会⛪", park: "河滨公园🏞️",
+  },
 };
 
 export function getTileNames(lang: string): Record<TileId, string> {

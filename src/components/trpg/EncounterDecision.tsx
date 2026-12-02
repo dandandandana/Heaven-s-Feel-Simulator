@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { classLabel } from "../../i18n/display";
 import type { Servant } from "../../data/types";
 import { CLASS_COLORS, getServantTotalScore, calcWinRate } from "../../data/types";
 import type { TRPGGameState } from "../../engine/types";
 import { calcEscapeChance } from "../../engine/escape";
-import { getSkillPrefixes } from "../../i18n/skillKeys";
+import { getWarSkillPrefixes } from "../../i18n/skillKeys";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import i18n from "../../i18n";
 
@@ -16,9 +17,9 @@ interface Props {
 }
 
 export default function EncounterDecision({ state, playerServant, onDecision, onUseSeal }: Props) {
-  const { t } = useTranslation("trpg");
+  const { t } = useTranslation(["trpg", "common"]);
   const resolve = useServantResolver();
-  const prefixes = getSkillPrefixes(i18n.language) ;
+  const prefixes = getWarSkillPrefixes();
 
   const encounter = state.currentEncounter!;
   const enemyServant = state.servantMap[encounter.enemyId];
@@ -50,7 +51,7 @@ export default function EncounterDecision({ state, playerServant, onDecision, on
         {encounter.isAmbush ? t("encounter.ambushTitle") : t("encounter.title")}
       </p>
       {encounter.isAmbush && (
-        <p className="text-xs text-magic-blue mb-2">{t("encounter.ambushMessage", { class: enemyServant.class })}</p>
+        <p className="text-xs text-magic-blue mb-2">{t("encounter.ambushMessage", { class: classLabel(enemyServant.class) })}</p>
       )}
 
       {/* Enemy display */}
@@ -76,7 +77,7 @@ export default function EncounterDecision({ state, playerServant, onDecision, on
           </p>
           {showClass && (
             <p className="text-xs text-gray-500">
-              {enemyServant.class}
+              {classLabel(enemyServant.class)}
               {showStats && (
                 <span className="text-gray-400 ml-1">
                   ({enemyScore}{enemyPenalty > 0 && <span className="text-magic-red"> -{enemyPenalty}</span>})
@@ -95,7 +96,7 @@ export default function EncounterDecision({ state, playerServant, onDecision, on
             ["mana", "MANA"], ["luck", "LUCK"], ["np", "NP"],
           ] as const).map(([key, label]) => (
             <div key={key} className="text-center">
-              <span className="text-gray-500 text-[12px]">{label}</span>
+              <span className="text-gray-500 text-[12px]">{i18n.language === "zh-CN" ? t(`common:card.stats.${key}`) : label}</span>
               <p className="text-gray-400 text-[10px] font-bold">{enemyServant.stats[key]}</p>
             </div>
           ))}
@@ -137,7 +138,7 @@ export default function EncounterDecision({ state, playerServant, onDecision, on
       </div>
 
       <p className="text-sm text-gray-400 mb-4">
-        {t("encounter.message", { class: showClass ? enemyServant.class : "???" })}
+        {t("encounter.message", { class: showClass ? classLabel(enemyServant.class) : "???" })}
       </p>
 
       {/* Decision buttons */}

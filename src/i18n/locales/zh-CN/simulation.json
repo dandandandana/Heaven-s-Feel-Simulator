@@ -1,0 +1,10 @@
+{
+  "ambushSuccess": "{{name}}奇袭成功！（气息遮断 {{rank}}）",
+  "ambushFail": "{{name}}奇袭失败。（气息遮断 {{rank}}）",
+  "antiMagicWithDef": "{{knight}}的「对魔力 {{antiMagicRank}}」对上{{caster}}的「{{skillName}} {{defRank}}」，{{knight}}的胜率 +{{bonus}}",
+  "antiMagicNoDef": "{{knight}}发动「对魔力 {{antiMagicRank}}」，{{knight}}的胜率 +{{bonus}}",
+  "drawResult": "{{a}}与{{b}}战成平局",
+  "winResult": "{{winner}}击败了{{loser}}",
+  "toolMaking": "道具作成",
+  "territoryCreation": "阵地建造"
+}

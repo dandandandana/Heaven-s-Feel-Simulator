@@ -3,18 +3,23 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { Servant } from "../../data/types";
 import { CLASS_COLORS } from "../../data/types";
-import type { TRPGGameState, Intent } from "../../engine/types";
+import type { TRPGGameState, Intent, TileId } from "../../engine/types";
 import { calcEscapeChance } from "../../engine/escape";
 import { findClassSkillRank } from "../../engine/combat";
-import { getSkillPrefixes } from "../../i18n/skillKeys";
+import { getWarSkillPrefixes } from "../../i18n/skillKeys";
+import { classLabel } from "../../i18n/display";
+import { uiText } from "../../i18n/uiText";
+import { getTileNames } from "../../engine/map";
+import { localizeLogParams } from "../../engine/displayText";
+import { localizeTrpgMessage } from "../../engine/trpgNarrativeText";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import i18n from "../../i18n";
-import { TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA } from "../../engine/affection";
+import { TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA, TIER_LABELS_ZH } from "../../engine/affection";
 import type { AffectionTier } from "../../engine/affection";
 import IntentSelection from "./IntentSelection";
 import EncounterDecision from "./EncounterDecision";
 import CombatResult from "./CombatResult";
-import { RESULT_COLORS, RESULT_LABELS_KO, RESULT_LABELS_EN, RESULT_LABELS_JA } from "../../engine/manaSupply";
+import { localizeManaSupplyNarration, RESULT_COLORS, RESULT_LABELS_KO, RESULT_LABELS_EN, RESULT_LABELS_JA, RESULT_LABELS_ZH } from "../../engine/manaSupply";
 import type { ManaSupplyResult } from "../../engine/manaSupply";
 import TypewriterLog from "../simulation/TypewriterLog";
 import {
@@ -27,7 +32,7 @@ import {
 import type { NarrativeLine, NarrativeEffect } from "../../engine/narrativeFormatter";
 import { pickDialogue } from "../../data/servantDialogues";
 import { getVocab } from "../../data/classVocabulary";
-import { CLASH_TEMPLATES } from "../../data/narrativeTemplates";
+import { getNarrativeTemplates } from "../../data/narrativeTemplates";
 import { fixParticles } from "../../utils/josa";
 
 interface Props {
@@ -47,7 +52,7 @@ interface Props {
 }
 
 const TIER_LABELS: Record<string, Record<AffectionTier, string>> = {
-  ko: TIER_LABELS_KO, en: TIER_LABELS_EN, ja: TIER_LABELS_JA,
+  ko: TIER_LABELS_KO, en: TIER_LABELS_EN, ja: TIER_LABELS_JA, "zh-CN": TIER_LABELS_ZH,
 };
 
 function getTierLabel(tier: AffectionTier): string {
@@ -64,17 +69,26 @@ function phaseToEffect(phase: string): NarrativeEffect {
 }
 
 /** 호감도 알림 → NarrativeLine 변환 */
-function affectionToLine(notif: { message: string; delta: number; tier: AffectionTier }): NarrativeLine {
+function affectionToLine(notif: { message: string; delta: number; tier: AffectionTier }, servant: Servant, lang: string): NarrativeLine {
   const tierLabel = getTierLabel(notif.tier);
+  const delta = notif.delta > 0 ? `+${notif.delta}` : `${notif.delta}`;
   const suffix = notif.delta === 0
-    ? "(호감도 변화 없음)"
-    : `(${tierLabel} ${notif.delta > 0 ? `+${notif.delta}` : notif.delta})`;
+    ? uiText("unchangedAffection", "(호감도 변화 없음)")
+    : uiText("affectionDelta", `(${tierLabel} ${delta})`, { tier: tierLabel, delta });
   return {
-    text: `${notif.message} ${suffix}`,
+    text: `${localizeTrpgMessage(notif.message, servant, lang)} ${suffix}`,
     effect: notif.delta > 0 ? "normal" : notif.delta < 0 ? "critical" : "draw",
     speed: "normal",
     delay: 300,
   };
+}
+
+function dialogueLine(name: string, line: string): string {
+  return uiText("dialogue", `${name}: "${line}"`, { name, line });
+}
+
+function narrativeTileName(tile: TileId, lang: string): string {
+  return getTileNames(lang)[tile].replace(/\p{Extended_Pictographic}\uFE0F?$/u, "");
 }
 
 export default function TRPGActionPanel({
@@ -84,8 +98,10 @@ export default function TRPGActionPanel({
   onSetWish, onAdvancePhase, onClose,
   onManaSupply, onSkipManaSupply, onBetrayalDecision,
 }: Props) {
-  const { t } = useTranslation(["trpg", "simulation"]);
+  const { t } = useTranslation(["trpg", "simulation", "common"]);
+  const lang = i18n.language;
   const resolve = useServantResolver();
+  const playerDisplay = i18n.language === "zh-CN" ? resolve(playerServant) : playerServant;
   const [wish, setWish] = useState("");
 
   // 패배 위기 → 타이프라이터 완료 후 버튼 표시
@@ -166,11 +182,10 @@ export default function TRPGActionPanel({
     if (!enemy) return [];
     const matchup = state.currentEncounter.intentMatchup ?? "hunt_hunt";
     const tileId = state.playerMoveTarget ?? undefined;
-    const tileNames = { ryuudou: "류도사", miyama: "미야마 주택가", school: "학교", forest: "숲", bridge: "후유키 대교", downtown: "시가지", port: "항구", church: "교회", park: "강변공원" };
-    const tileName = tileId ? (tileNames as Record<string, string>)[tileId] ?? tileId : "";
+    const tileName = tileId ? narrativeTileName(tileId, i18n.language === "zh-CN" ? "zh-CN" : "ko") : "";
 
     // 진지작성 보유 서번트 찾기 (해당 타일에 있는 아군)
-    const prefixes = getSkillPrefixes(i18n.language);
+    const prefixes = getWarSkillPrefixes();
     let territoryServant: typeof playerServant | null = null;
     if (tileId) {
       const tc = findClassSkillRank(playerServant, prefixes.territoryCreation);
@@ -180,7 +195,7 @@ export default function TRPGActionPanel({
     }
 
     return generateEncounterNarrative(playerServant, enemy, matchup, tileName, {
-      tileId: tileId as import("../../engine/types").TileId | undefined,
+      tileId,
       playerIntent: state.playerIntent ?? "hunt",
       territoryServant,
     });
@@ -197,14 +212,13 @@ export default function TRPGActionPanel({
       delay: 300,
     };
     const resultLines: NarrativeLine[] = state.aiTurnResults.map(entry => ({
-      text: t(entry.key, entry.params),
+      text: t(entry.key, localizeLogParams(entry, state.servantMap, lang)),
       effect: phaseToEffect(entry.phase),
       speed: "normal" as const,
       delay: 300,
     }));
     return [header, ...resultLines];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase, state.aiTurnResults]);
+  }, [state.phase, state.aiTurnResults, state.servantMap, lang, t]);
 
   // ── 행동 선택 후 호감도 변화 라인 (movementSelection) ──
   const movementAffectionLines = useMemo(() => {
@@ -213,7 +227,7 @@ export default function TRPGActionPanel({
     // 명령 거부 메시지
     if (state.lastRefusalMessage) {
       lines.push({
-        text: state.lastRefusalMessage,
+        text: localizeTrpgMessage(state.lastRefusalMessage, playerServant, lang),
         effect: "critical" as NarrativeEffect,
         speed: "normal" as const,
         delay: 400,
@@ -221,29 +235,27 @@ export default function TRPGActionPanel({
     }
     // 호감도 변화 메시지
     if (state.lastAffectionNotification) {
-      lines.push(affectionToLine(state.lastAffectionNotification));
+      lines.push(affectionToLine(state.lastAffectionNotification, playerServant, lang));
     }
     return lines;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase]);
+  }, [state.phase, state.lastRefusalMessage, state.lastAffectionNotification, playerServant, lang]);
 
   // ── 마력공급 서사 라인 ──
   const manaSupplyNarrativeLines = useMemo(() => {
     if (state.phase !== "manaSupplyResult" || !state.lastManaSupplyOutcome) return [];
     const outcome = state.lastManaSupplyOutcome;
     const lines: NarrativeLine[] = [{
-      text: outcome.narration,
+      text: localizeManaSupplyNarration(outcome.narration, playerServant, outcome.result, lang),
       effect: "normal" as NarrativeEffect,
       speed: "normal" as const,
       delay: 400,
     }];
     // 호감도 변화 라인을 서사에 포함
     if (state.lastAffectionNotification) {
-      lines.push(affectionToLine(state.lastAffectionNotification));
+      lines.push(affectionToLine(state.lastAffectionNotification, playerServant, lang));
     }
     return lines;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase]);
+  }, [state.phase, state.lastManaSupplyOutcome, state.lastAffectionNotification, playerServant, lang]);
 
   // ── 도주 결과 서사 라인 ──
   const escapeResultLines = useMemo(() => {
@@ -261,19 +273,21 @@ export default function TRPGActionPanel({
     if (state.escapedViaSeal) {
       lines.push(...generateEscapeNarrative(playerServant, enemy, "success_seal"));
     } else {
-      const prefixes = getSkillPrefixes(i18n.language);
+      const prefixes = getWarSkillPrefixes();
       const escapeChance = Math.round(calcEscapeChance(playerServant, enemy, prefixes) * 100);
       lines.push(...generateEscapeNarrative(playerServant, enemy, "success", escapeChance));
-    }
-
-    // 호감도 변화 라인
-    if (state.lastAffectionNotification) {
-      lines.push(affectionToLine(state.lastAffectionNotification));
     }
 
     return lines;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase]);
+  const escapeLinesWithAffection = useMemo(() => {
+    if (!escapeResultLines.length || !state.lastAffectionNotification) return escapeResultLines;
+    return [
+      ...escapeResultLines,
+      affectionToLine(state.lastAffectionNotification, playerServant, lang),
+    ];
+  }, [escapeResultLines, state.lastAffectionNotification, playerServant, lang]);
 
   // ── 영주 대항 전투 서사 라인 ──
   const counterSealNarrativeLines = useMemo(() => {
@@ -292,19 +306,22 @@ export default function TRPGActionPanel({
     const lines: NarrativeLine[] = [];
     // 조우 서사
     const pm = state.masters.find(m => m.isPlayer);
+    const tile = pm?.position ?? "bridge";
+    const enemyDisplay = i18n.language === "zh-CN" ? resolve(enemy) : enemy;
     lines.push(...generateEncounterNarrative(
       playerServant, enemy,
       state.currentEncounter?.intentMatchup ?? "hunt_hunt",
-      pm?.position ?? "bridge",
+      i18n.language === "zh-CN" ? narrativeTileName(tile, i18n.language) : tile,
     ));
     // 배틀 개시 대사
     const bsA = pickDialogue(playerServant.id, "battleStart");
-    if (bsA) lines.push({ text: `${playerServant.name}: "${bsA}"`, effect: "servant_dialogue" as NarrativeEffect, speed: "normal" as const, delay: 400 });
+    if (bsA) lines.push({ text: dialogueLine(playerDisplay.name, bsA), effect: "servant_dialogue" as NarrativeEffect, speed: "normal" as const, delay: 400 });
     const bsB = pickDialogue(enemy.id, "battleStart");
-    if (bsB) lines.push({ text: `${enemy.name}: "${bsB}"`, effect: "servant_dialogue" as NarrativeEffect, speed: "normal" as const, delay: 400 });
+    if (bsB) lines.push({ text: dialogueLine(enemyDisplay.name, bsB), effect: "servant_dialogue" as NarrativeEffect, speed: "normal" as const, delay: 400 });
     // 랜덤 전투 묘사 (1~3줄)
-    const vocabA = getVocab(playerServant.class);
-    const vocabB = getVocab(enemy.class);
+    const { CLASH_TEMPLATES } = getNarrativeTemplates(i18n.language);
+    const vocabA = getVocab(playerServant.class, i18n.language);
+    const vocabB = getVocab(enemy.class, i18n.language);
     const clashCount = 1 + Math.floor(Math.random() * 3);
     const clashPools = ["even", "advantage", "disadvantage"] as const;
     for (let i = 0; i < clashCount; i++) {
@@ -313,11 +330,11 @@ export default function TRPGActionPanel({
       if (pool.length > 0) {
         const template = pool[Math.floor(Math.random() * pool.length)];
         const vars = {
-          A: playerServant.name, B: enemy.name,
+          A: playerDisplay.name, B: enemyDisplay.name,
           "무기": vocabA.weapon, "동사": vocabA.verb,
           "무기B": vocabB.weapon,
-          "보구명": playerServant.noblePhantasm?.name ?? "",
-          "보구명B": enemy.noblePhantasm?.name ?? "",
+          "보구명": playerDisplay.noblePhantasm?.name ?? "",
+          "보구명B": enemyDisplay.noblePhantasm?.name ?? "",
         };
         let text = template;
         for (const [key, value] of Object.entries(vars)) {
@@ -330,14 +347,14 @@ export default function TRPGActionPanel({
     const resolvedEnemy = resolve(enemy);
     if (state.escapedViaSeal) {
       lines.push({
-        text: `${resolvedEnemy.name}의 마스터가 영주를 사용했다! 강제 전이 — ${resolvedEnemy.name}이(가) 전장에서 이탈한다!`,
+        text: uiText("enemyEscapedWithSeal", `${resolvedEnemy.name}의 마스터가 영주를 사용했다! 강제 전이 — ${resolvedEnemy.name}이(가) 전장에서 이탈한다!`, { name: resolvedEnemy.name }),
         effect: "np_glow" as NarrativeEffect,
         speed: "normal" as const,
         delay: 600,
       });
     } else {
       lines.push({
-        text: `${resolvedEnemy.name}이(가) 전장에서 이탈했다.`,
+        text: uiText("enemyEscaped", `${resolvedEnemy.name}이(가) 전장에서 이탈했다.`, { name: resolvedEnemy.name }),
         effect: "stealth_fade" as NarrativeEffect,
         speed: "normal" as const,
         delay: 400,
@@ -357,11 +374,11 @@ export default function TRPGActionPanel({
 
     // 배신에 의한 패배 (적이 없는 경우)
     if (!enemy) {
-      const sName = playerServant.name;
+      const name = playerDisplay.name;
       const betrayalMsgs = [
-        fixParticles(`${sName}에게 배신당하고 말았다. 피로 물들여진 당신을 두고 ${sName}은(는) 어딘가로 사라졌다.`),
-        fixParticles(`${sName}의 칼날이 마스터를 관통한다. 계약은 파기되었다. ${sName}은(는) 한 마디의 말도 없이 등을 돌렸다.`),
-        fixParticles(`${sName}은(는) 마스터의 영주마저 뜯어낸 채 전장을 떠났다. 차가운 밤바람만이 쓰러진 당신 위를 지나간다.`),
+        uiText("betrayalDefeatBlood", fixParticles(`${name}에게 배신당하고 말았다. 피로 물들여진 당신을 두고 ${name}은(는) 어딘가로 사라졌다.`), { name }),
+        uiText("betrayalDefeatContract", fixParticles(`${name}의 칼날이 마스터를 관통한다. 계약은 파기되었다. ${name}은(는) 한 마디의 말도 없이 등을 돌렸다.`), { name }),
+        uiText("betrayalDefeatSeals", fixParticles(`${name}은(는) 마스터의 영주마저 뜯어낸 채 전장을 떠났다. 차가운 밤바람만이 쓰러진 당신 위를 지나간다.`), { name }),
       ];
       const msg = betrayalMsgs[Math.floor(Math.random() * betrayalMsgs.length)];
       lines.push({
@@ -381,7 +398,7 @@ export default function TRPGActionPanel({
     const defeatLine = pickDialogue(playerServant.id, "defeat");
     if (defeatLine) {
       lines.push({
-        text: `${playerServant.name}: "${defeatLine}"`,
+        text: dialogueLine(playerDisplay.name, defeatLine),
         effect: "servant_dialogue" as NarrativeEffect,
         speed: "slow" as const,
         delay: 600,
@@ -389,13 +406,13 @@ export default function TRPGActionPanel({
     }
     // 영핵 파괴 / 탈락 서사
     lines.push({
-      text: `${playerServant.name}의 영핵이 파괴되었다. 퇴거가 진행된다...`,
+      text: uiText("spiritCoreDestroyed", `${playerDisplay.name}의 영핵이 파괴되었다. 퇴거가 진행된다...`, { name: playerDisplay.name }),
       effect: "critical" as NarrativeEffect,
       speed: "slow" as const,
       delay: 600,
     });
     lines.push({
-      text: "패배...",
+      text: uiText("defeat", "패배..."),
       effect: "elimination" as NarrativeEffect,
       speed: "slow" as const,
       delay: 800,
@@ -427,13 +444,44 @@ export default function TRPGActionPanel({
     const summonText = pickDialogue(playerServant.id, "summon");
     if (!summonText) return [];
     return [{
-      text: `${playerServant.name}: "${summonText}"`,
+      text: dialogueLine(playerDisplay.name, summonText),
       effect: "servant_dialogue" as NarrativeEffect,
       speed: "slow" as const,
       delay: 400,
     }];
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasSummonDialogue]);
+
+  const betrayalLines = useMemo(() => {
+    if (state.phase !== "betrayalPrompt") return [];
+    const name = playerDisplay.name;
+    const lines: NarrativeLine[] = [
+      {
+        text: uiText("betrayalKillingIntent", fixParticles(`${name}의 살기가 마스터를 향하고 있다.`), { name }),
+        effect: "critical",
+        speed: "slow",
+        delay: 600,
+      },
+      {
+        text: uiText("betrayalDisobedience", fixParticles(`${name}은(는) 더 이상 마스터의 명령에 따를 생각이 없는 것 같다.`), { name }),
+        effect: "critical",
+        speed: "slow",
+        delay: 800,
+      },
+    ];
+    const defeatDialogue = pickDialogue(playerServant.id, "defeat");
+    if (defeatDialogue) {
+      lines.push({
+        text: dialogueLine(name, defeatDialogue),
+        effect: "servant_dialogue",
+        speed: "slow",
+        delay: 500,
+      });
+    }
+    return lines;
+  // One narrative selection per phase, even if controls are rerendered in another language.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   const playerMaster = state.masters.find(m => m.isPlayer);
 
@@ -601,7 +649,7 @@ export default function TRPGActionPanel({
                     <p className="text-xs text-magic-red uppercase tracking-wider mb-3">{t("trpg:defeatEscape.title")}</p>
                     <p className="text-sm text-gray-400 my-4">{t("trpg:defeatEscape.message")}</p>
                     {(() => {
-                      const prefixes = getSkillPrefixes(i18n.language);
+                      const prefixes = getWarSkillPrefixes();
                       const enemyServant = state.servantMap[state.currentEncounter!.enemyId];
                       const escapeChance = Math.round(calcEscapeChance(playerServant, enemyServant, prefixes) * 100);
                       const hasSeals = (playerMaster?.commandSeals ?? 0) > 0;
@@ -638,10 +686,10 @@ export default function TRPGActionPanel({
           <div className="text-center">
             <p className="text-xs text-magic-blue uppercase tracking-wider mb-3">{t("trpg:playerEscaped.title")}</p>
 
-            {escapeResultLines.length > 0 ? (
+            {escapeLinesWithAffection.length > 0 ? (
               <div className="mb-3">
                 <TypewriterLog
-                  lines={escapeResultLines}
+                  lines={escapeLinesWithAffection}
                   onComplete={() => setEscapeDone(true)}
                 />
               </div>
@@ -653,7 +701,7 @@ export default function TRPGActionPanel({
               </p>
             )}
 
-            {(escapeDone || escapeResultLines.length === 0) && (
+            {(escapeDone || escapeLinesWithAffection.length === 0) && (
               <motion.button
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -733,7 +781,7 @@ export default function TRPGActionPanel({
                     </div>
                     <div className="text-left">
                       <p className="text-sm font-bold" style={{ color: classColor }}>{resolvedEnemy.name}</p>
-                      <p className="text-xs text-gray-500">{enemyServant.class}</p>
+                      <p className="text-xs text-gray-500">{classLabel(enemyServant.class)}</p>
                     </div>
                   </div>
                   <p className="text-sm text-gray-400 mb-4">
@@ -859,7 +907,7 @@ export default function TRPGActionPanel({
         {state.phase === "manaSupplyResult" && state.lastManaSupplyOutcome && (() => {
           const outcome = state.lastManaSupplyOutcome!;
           const resultLabels: Record<string, Record<string, string>> = {
-            ko: RESULT_LABELS_KO, en: RESULT_LABELS_EN, ja: RESULT_LABELS_JA,
+            ko: RESULT_LABELS_KO, en: RESULT_LABELS_EN, ja: RESULT_LABELS_JA, "zh-CN": RESULT_LABELS_ZH,
           };
           const labels = resultLabels[i18n.language] ?? RESULT_LABELS_EN;
           const resultColor = RESULT_COLORS[outcome.result as ManaSupplyResult] ?? "#9ca3af";
@@ -880,7 +928,7 @@ export default function TRPGActionPanel({
                 </div>
                 <div className="text-left">
                   <p className="text-sm font-bold" style={{ color: classColor }}>{resolvedPlayer.name}</p>
-                  <p className="text-xs text-gray-500">{playerServant.class}</p>
+                  <p className="text-xs text-gray-500">{classLabel(playerServant.class)}</p>
                 </div>
               </div>
 
@@ -950,29 +998,6 @@ export default function TRPGActionPanel({
         {state.phase === "betrayalPrompt" && (() => {
           const pMaster = state.masters.find(m => m.isPlayer);
           const hasSeals = (pMaster?.commandSeals ?? 0) > 0;
-          const betrayalLines: NarrativeLine[] = [
-            {
-              text: fixParticles(`${playerServant.name}의 살기가 마스터를 향하고 있다.`),
-              effect: "critical" as NarrativeEffect,
-              speed: "slow" as const,
-              delay: 600,
-            },
-            {
-              text: fixParticles(`${playerServant.name}은(는) 더 이상 마스터의 명령에 따를 생각이 없는 것 같다.`),
-              effect: "critical" as NarrativeEffect,
-              speed: "slow" as const,
-              delay: 800,
-            },
-          ];
-          const defeatDialogue = pickDialogue(playerServant.id, "defeat");
-          if (defeatDialogue) {
-            betrayalLines.push({
-              text: `${playerServant.name}: "${defeatDialogue}"`,
-              effect: "servant_dialogue" as NarrativeEffect,
-              speed: "slow" as const,
-              delay: 500,
-            });
-          }
 
           return (
             <div className="text-center">
@@ -987,7 +1012,7 @@ export default function TRPGActionPanel({
                   className="mt-4 space-y-3"
                 >
                   <p className="text-sm text-magic-red font-bold mb-2">
-                    서번트가 배신을 시도하고 있다!
+                    {uiText("betrayalWarning", "서번트가 배신을 시도하고 있다!")}
                   </p>
                   {hasSeals && (
                     <motion.button
@@ -996,7 +1021,7 @@ export default function TRPGActionPanel({
                       className="w-full px-6 py-3 text-sm font-bold rounded-lg border-2 border-gold bg-transparent text-gold cursor-pointer hover:bg-gold/10 transition-colors"
                       style={{ fontFamily: "var(--font-serif)" }}
                     >
-                      영주로 서번트를 제어한다 (영주 1획)
+                      {uiText("betrayalUseSeal", "영주로 서번트를 제어한다 (영주 1획)")}
                     </motion.button>
                   )}
                   <motion.button
@@ -1005,7 +1030,7 @@ export default function TRPGActionPanel({
                     className="w-full px-6 py-3 text-sm font-bold rounded-lg border-2 border-magic-red/50 bg-transparent text-magic-red cursor-pointer hover:bg-magic-red/10 transition-colors"
                     style={{ fontFamily: "var(--font-serif)" }}
                   >
-                    {hasSeals ? "그대로 당한다..." : "영주가 없다..."}
+                    {hasSeals ? uiText("betrayalAccept", "그대로 당한다...") : uiText("betrayalNoSeal", "영주가 없다...")}
                   </motion.button>
                 </motion.div>
               )}
@@ -1023,7 +1048,7 @@ export default function TRPGActionPanel({
               style={{ background: "radial-gradient(circle, rgba(255,215,0,0.2), transparent 70%)" }}
             />
             <div className="text-4xl mb-3 relative z-10">🏆</div>
-            <img src="/7999.png" alt="Holy Grail" style={{ display: "block", width: 80, height: 80, margin: "0 auto 0.75rem auto", objectFit: "contain" }} className="animate-pulse-glow relative z-10" />
+            <img src="/7999.png" alt={uiText("grail", "Holy Grail")} style={{ display: "block", width: 80, height: 80, margin: "0 auto 0.75rem auto", objectFit: "contain" }} className="animate-pulse-glow relative z-10" />
             <h2 className="text-2xl font-bold mb-2 relative z-10" style={{ fontFamily: "var(--font-serif)", color: "#ffd700" }}>
               {t("common:simulation.grailObtained")}
             </h2>
@@ -1032,9 +1057,10 @@ export default function TRPGActionPanel({
               type="text"
               value={wish}
               onChange={(e) => setWish(e.target.value)}
+              aria-label={t("common:simulation.wishPlaceholder")}
               placeholder={t("common:simulation.wishPlaceholder")}
               className="relative z-10 w-full px-4 py-3 rounded-lg bg-white/5 border border-gold/30 text-sm text-white placeholder-gray-600 outline-none focus:border-gold/60 text-center mb-4"
-              onKeyDown={(e) => { if (e.key === "Enter" && wish.trim()) onSetWish(wish.trim()); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && wish.trim()) onSetWish(wish.trim()); }}
               autoFocus
             />
             <motion.button

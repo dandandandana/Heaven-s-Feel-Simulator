@@ -20,10 +20,13 @@ export type DialogueType = keyof ServantDialogueData;
 // ─── 데이터 로드 ───
 
 // 기본 한국어 데이터 (정적 임포트)
+import i18n from "i18next";
 import dialoguesKo from "./dialogues-ko.json";
+import dialoguesZh from "./dialogues-zh-CN.json";
 
 const dialogueCache = new Map<string, Record<string, ServantDialogueData>>();
-dialogueCache.set("ko", dialoguesKo as unknown as Record<string, ServantDialogueData>);
+dialogueCache.set("ko", dialoguesKo);
+dialogueCache.set("zh-CN", dialoguesZh);
 
 /** 언어별 대사 데이터 동적 로드 */
 export async function loadDialogues(lang: string): Promise<Record<string, ServantDialogueData>> {
@@ -60,7 +63,7 @@ function cleanDialogueText(text: string): string {
 }
 
 /** 특정 타입의 대사 중 랜덤 하나 선택 */
-export function pickDialogue(servantId: number, type: DialogueType, lang = "ko"): string | null {
+export function pickDialogue(servantId: number, type: DialogueType, lang = i18n.language === "zh-CN" ? "zh-CN" : "ko"): string | null {
   const d = getDialogue(servantId, lang);
   if (!d) return null;
   const pool = d[type];

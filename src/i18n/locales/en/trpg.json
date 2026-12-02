@@ -5,6 +5,12 @@
     "seals": "Command Seals: {{count}}",
     "position": "Position: {{tile}}"
   },
+  "skill": {
+    "atkBoost": "{{name}} used {{skill}} for an attack boost.",
+    "defBoost": "{{name}} used {{skill}} for a defense boost.",
+    "charm": "{{name}} charmed the opponent with {{skill}}.",
+    "survival": "{{name}} survived a fatal blow with {{skill}}."
+  },
   "intent": {
     "title": "Choose Action",
     "hunt": "Hunt",
@@ -139,6 +145,7 @@
     "continue": "Next Night →"
   },
   "gameOver": {
+    "title": "Holy Grail War Concluded",
     "victory": "Holy Grail War Victory!",
     "defeat": "Defeat...",
     "winnerMessage": "{{name}} obtained the Grail after {{days}} days",

@@ -6,6 +6,9 @@ import { CLASS_COLORS, APP_VERSION } from "../data/types";
 import type { RoundResult, Intent, SkillEffect } from "../simulation/warEngine";
 import { simulateRound, simulateFullWar } from "../simulation/warEngine";
 import { supabase } from "../lib/supabase";
+import { classLabel } from "../i18n/display";
+import { uiText } from "../i18n/uiText";
+import { localizeSkillEffectParams } from "../engine/displayText";
 import { useServantResolver, useServantData } from "../contexts/ServantDataContext";
 
 const INTENT_ICONS: Record<Intent, string> = {
@@ -70,7 +73,7 @@ async function captureElement(el: HTMLElement): Promise<Blob | null> {
 }
 
 export default function WarSimulation({ participants, playerServant: rawPlayerServant, summonType, catalyst, onClose, onRankings }: Props) {
-  const { t } = useTranslation(["common", "simulation", "trpg"]);
+  const { t, i18n } = useTranslation(["common", "simulation", "trpg"]);
   const resolve = useServantResolver();
   const { byId } = useServantData();
   const playerServant = resolve(rawPlayerServant);
@@ -82,8 +85,8 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
 
   /** Resolve servant names and nested i18n keys in skill effect params */
   function resolveEffectParams(effect: SkillEffect): Record<string, string> {
-    const params = { ...effect.params };
-    if (effect.servantRefs) {
+    const params = { ...localizeSkillEffectParams(effect, id => participants.find(s => s.id === id) ?? byId.get(id), i18n.language) };
+    if (i18n.language !== "zh-CN" && effect.servantRefs) {
       for (const [key, id] of Object.entries(effect.servantRefs)) {
         const s = byId.get(id);
         if (s) params[key] = s.name;
@@ -177,8 +180,8 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
         await navigator.share({
           title: t("simulation.shareTitle"),
           text: playerWon
-            ? t("simulation.shareWin", { name: playerServant.name, class: playerServant.class })
-            : t("simulation.shareLose", { name: playerServant.name, class: playerServant.class }),
+            ? t("simulation.shareWin", { name: playerServant.name, class: classLabel(playerServant.class) })
+            : t("simulation.shareLose", { name: playerServant.name, class: classLabel(playerServant.class) }),
           files: [file],
         });
         return;
@@ -197,8 +200,8 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
     }
 
     const text = playerWon
-      ? t("simulation.shareWinFull", { name: playerServant.name, class: playerServant.class, days: rounds.length, wish })
-      : t("simulation.shareLoseFull", { name: playerServant.name, class: playerServant.class, day: playerLostDay ?? "?" });
+      ? t("simulation.shareWinFull", { name: playerServant.name, class: classLabel(playerServant.class), days: rounds.length, wish })
+      : t("simulation.shareLoseFull", { name: playerServant.name, class: classLabel(playerServant.class), day: playerLostDay ?? "?" });
 
     if (platform === "x") {
       window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
@@ -280,7 +283,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                       .map((i) => (
                         <div key={i.servant.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/5">
                           <ServantFace servant={i.servant} size={7} />
-                          <span className="text-xs text-gray-300 truncate">{resolve(i.servant).name}</span>
+                          <span className="servant-name text-xs text-gray-300 truncate">{resolve(i.servant).name}</span>
                           <span className="text-sm ml-auto shrink-0">{INTENT_ICONS[i.intent]}</span>
                           <span className="text-xs text-gray-400 shrink-0">{t(`intent.${i.intent}`)}</span>
                         </div>
@@ -312,7 +315,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                                   <span className="text-xs text-gray-500 ml-1">{aPct}%</span>
                                 </div>
                               </div>
-                              <span className="text-magic-red font-bold text-sm">VS</span>
+                              <span className="text-magic-red font-bold text-sm">{uiText("versus", "VS")}</span>
                               <div className="flex items-center gap-2">
                                 <div className="text-right">
                                   <span className="text-sm font-bold" style={{ color: CLASS_COLORS[b.defender.class] }}>{resolve(b.defender).name}</span>
@@ -398,7 +401,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                             <ServantFace servant={b.attacker} size={5} />
                             <span style={{ color: CLASS_COLORS[b.attacker.class] }}>{resolve(b.attacker).name}</span>
                             <span className="text-gray-600 text-xs">{aPct}%</span>
-                            <span className="text-magic-red text-xs font-bold">vs</span>
+                            <span className="text-magic-red text-xs font-bold">{uiText("versus", "vs")}</span>
                             <span style={{ color: CLASS_COLORS[b.defender.class] }}>{resolve(b.defender).name}</span>
                             <span className="text-gray-600 text-xs">{bPct}%</span>
                             <ServantFace servant={b.defender} size={5} />
@@ -440,7 +443,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                   transition={{ duration: 3, repeat: Infinity }}
                   style={{ background: "radial-gradient(circle at 50% 30%, rgba(255,215,0,0.3) 0%, transparent 60%)" }}
                 />
-                <img src="/7999.png" alt="Holy Grail" style={{ display: "block", width: 80, height: 80, margin: "0 auto 0.75rem auto", objectFit: "contain" }} className="animate-pulse-glow relative z-10" />
+                <img src="/7999.png" alt={uiText("grail", "Holy Grail")} style={{ display: "block", width: 80, height: 80, margin: "0 auto 0.75rem auto", objectFit: "contain" }} className="animate-pulse-glow relative z-10" />
                 <h2 className="text-2xl font-bold text-gold mb-2 relative z-10" style={{ fontFamily: "var(--font-serif)" }}>
                   {t("simulation.grailObtained")}
                 </h2>
@@ -449,9 +452,10 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                   type="text"
                   value={wish}
                   onChange={(e) => setWish(e.target.value)}
+                  aria-label={t("simulation.wishPlaceholder")}
                   placeholder={t("simulation.wishPlaceholder")}
                   className="relative z-10 w-full px-4 py-3 rounded-lg bg-white/5 border border-gold/30 text-sm text-white placeholder-gray-600 outline-none focus:border-gold/60 text-center mb-4"
-                  onKeyDown={(e) => { if (e.key === "Enter" && wish.trim()) setWishSubmitted(true); }}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && wish.trim()) setWishSubmitted(true); }}
                   autoFocus
                 />
                 <motion.button
@@ -487,7 +491,7 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                     {t("simulation.warVictory")}
                   </h2>
                   <p className="text-sm text-gray-400 mb-1">
-                    {t("simulation.victoryMessage", { name: playerServant.name, class: playerServant.class, days: rounds.length })}
+                    {t("simulation.victoryMessage", { name: playerServant.name, class: classLabel(playerServant.class), days: rounds.length })}
                   </p>
                   <div className="mt-4 p-3 rounded-lg bg-gold/5 border border-gold/20">
                     <p className="text-[10px] text-gray-500 mb-1">{t("simulation.wishInscribed")}</p>
@@ -505,11 +509,11 @@ export default function WarSimulation({ participants, playerServant: rawPlayerSe
                   {t("simulation.defeat")}
                 </h2>
                 <p className="text-sm text-gray-400">
-                  {t("simulation.defeatMessage", { name: playerServant.name, class: playerServant.class, day: playerLostDay ?? "?" })}
+                  {t("simulation.defeatMessage", { name: playerServant.name, class: classLabel(playerServant.class), day: playerLostDay ?? "?" })}
                 </p>
                 {winner && (
                   <p className="text-sm text-gray-400 mt-1">
-                    {t("simulation.warWinner")} <span className="text-gold font-bold">{resolve(winner).name}({winner.class})</span>
+                    {t("simulation.warWinner")} <span className="text-gold font-bold">{resolve(winner).name}({classLabel(winner.class)})</span>
                   </p>
                 )}
               </div>

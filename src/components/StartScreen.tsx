@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { uiText } from "../i18n/uiText";
 import { APP_VERSION } from "../data/types";
 
 interface Props {
@@ -16,14 +17,16 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Enter") onStart();
+      if (e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
+      if (e.target instanceof HTMLElement && e.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
+      onStart();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onStart]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden max-sm:px-4 max-sm:pt-12 max-sm:pb-24 sm:pt-10 sm:pb-20">
       {/* Background magic circle */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="animate-spin-slow w-[600px] h-[600px] 2xl:w-[800px] 2xl:h-[800px] opacity-10">
@@ -73,20 +76,20 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
         className="text-center z-10"
       >
         <h1
-          className="text-6xl md:text-7xl 2xl:text-8xl font-bold mb-4 tracking-wider"
+          className="text-5xl sm:text-6xl md:text-7xl 2xl:text-8xl font-bold mb-4 tracking-wider"
           style={{ fontFamily: "var(--font-serif)", color: "#ffd700" }}
         >
-          HOLY GRAIL WAR
+          {uiText("title", "HOLY GRAIL WAR")}
         </h1>
         <p className="text-xl 2xl:text-2xl text-gray-400 mb-2">{t("start.subtitle")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line1")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line2")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line3")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line4")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line5")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line6")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line7")}</p>
-        <p className="text-sm 2xl:text-base mb-12">{t("incantation:line8")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line1")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line2")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line3")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line4")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line5")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line6")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-2">{t("incantation:line7")}</p>
+        <p className="text-sm 2xl:text-base mb-1 sm:mb-4">{t("incantation:line8")}</p>
       </motion.div>
 
       {/* Buttons */}
@@ -99,7 +102,7 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
             whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(255, 215, 0, 0.4)" }}
             whileTap={{ scale: 0.95 }}
             onClick={onStart}
-            className="px-12 2xl:px-16 py-4 2xl:py-5 text-lg 2xl:text-2xl font-bold rounded-lg border-2 border-gold bg-transparent text-gold cursor-pointer transition-all hover:bg-gold/10"
+            className="px-12 2xl:px-16 py-4 2xl:py-5 text-lg 2xl:text-2xl font-bold rounded-lg border-2 border-gold bg-transparent text-gold cursor-pointer transition-all hover:bg-gold/10 max-sm:min-h-11 max-sm:px-3"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             {t("start.joinWar")}
@@ -111,7 +114,7 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
             whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(74, 158, 255, 0.3)" }}
             whileTap={{ scale: 0.95 }}
             onClick={onCatalyst}
-            className="px-8 2xl:px-12 py-4 2xl:py-5 text-lg 2xl:text-xl font-bold rounded-lg border border-magic-blue bg-transparent text-magic-blue cursor-pointer transition-all hover:bg-magic-blue/10"
+            className="px-8 2xl:px-12 py-4 2xl:py-5 text-lg 2xl:text-xl font-bold rounded-lg border border-magic-blue bg-transparent text-magic-blue cursor-pointer transition-all hover:bg-magic-blue/10 max-sm:min-h-11 max-sm:px-3"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             {t("start.catalystSummon")}
@@ -124,7 +127,7 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
           whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(74, 158, 255, 0.2)" }}
           whileTap={{ scale: 0.95 }}
           onClick={onDesignated}
-          className="px-8 py-3 text-lg font-bold rounded-lg border border-magic-red bg-transparent text-magic-red cursor-pointer transition-all hover:bg-magic-red/10"
+          className="px-8 py-3 text-lg font-bold rounded-lg border border-magic-red bg-transparent text-magic-red cursor-pointer transition-all hover:bg-magic-red/10 max-sm:min-h-11 max-sm:px-3"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {t("start.designatedSummon")}
@@ -136,7 +139,7 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
           whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(255, 74, 74, 0.3)" }}
           whileTap={{ scale: 0.95 }}
           onClick={onStartTRPG}
-          className="px-12 2xl:px-16 py-4 2xl:py-5 text-lg 2xl:text-2xl font-bold rounded-lg border-2 border-gold bg-transparent text-gold cursor-pointer transition-all hover:bg-gold/10"
+          className="px-12 2xl:px-16 py-4 2xl:py-5 text-lg 2xl:text-2xl font-bold rounded-lg border-2 border-gold bg-transparent text-gold cursor-pointer transition-all hover:bg-gold/10 max-sm:min-h-11 max-sm:px-3"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {t("trpg:startTRPG")}
@@ -148,7 +151,7 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={onRankings}
-          className="px-12 py-3 text-lg font-bold rounded-lg border border-gray-300 bg-transparent text-gray-300 cursor-pointer transition-all hover:border-gray-400 hover:text-gray-200"
+          className="px-12 py-3 text-lg font-bold rounded-lg border border-gray-300 bg-transparent text-gray-300 cursor-pointer transition-all hover:border-gray-400 hover:text-gray-200 max-sm:min-h-11 max-sm:px-3"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {t("start.rankings")}
@@ -164,8 +167,8 @@ export default function StartScreen({ onStart, onCatalyst, onDesignated, onStart
       />
 
       {/* Copyright disclaimer */}
-      <div className="absolute bottom-5 left-0 right-0 text-center text-[15px] text-gray-700 z-10 px-4">
-        This is a non-profit fan project. All rights to 'Fate' series and related assets belong to TYPE-MOON / FGO PROJECT.
+      <div className="absolute bottom-16 sm:bottom-5 left-0 right-0 text-center text-xs sm:text-[15px] text-gray-700 z-10 px-4 max-sm:px-4">
+        {uiText("copyright", "This is a non-profit fan project. All rights to 'Fate' series and related assets belong to TYPE-MOON / FGO PROJECT.")}
       </div>
 
       {/* Version + GitHub credit */}

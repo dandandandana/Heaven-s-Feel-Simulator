@@ -3,17 +3,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { CombatResult as CombatResultType, TRPGGameState } from "../../engine/types";
 import { CLASS_COLORS, getServantTotalScore } from "../../data/types";
+import { classLabel } from "../../i18n/display";
+import { uiText } from "../../i18n/uiText";
 import { useServantResolver } from "../../contexts/ServantDataContext";
 import { generateBattleNarrative } from "../../engine/narrativeGenerator";
+import { localizeTrpgMessage } from "../../engine/trpgNarrativeText";
 import type { NarrativeLine } from "../../engine/narrativeFormatter";
-import { TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA } from "../../engine/affection";
+import { TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA, TIER_LABELS_ZH } from "../../engine/affection";
 import type { AffectionTier } from "../../engine/affection";
 import { fixParticles } from "../../utils/josa";
 import i18n from "../../i18n";
 import TypewriterLog from "../simulation/TypewriterLog";
 
 const TIER_LABELS: Record<string, Record<AffectionTier, string>> = {
-  ko: TIER_LABELS_KO, en: TIER_LABELS_EN, ja: TIER_LABELS_JA,
+  ko: TIER_LABELS_KO, en: TIER_LABELS_EN, ja: TIER_LABELS_JA, "zh-CN": TIER_LABELS_ZH,
 };
 
 interface Props {
@@ -77,8 +80,9 @@ export default function CombatResult({ result, playerServantId, state, onContinu
 
       // 최종 전투 승리 시 추가 대사
       if (state.isFinished && playerWon && result.loser) {
+        const name = resolve(result.loser).name;
         lines.push({
-          text: `적 ${resolve(result.loser).name}를 쓰러뜨리고, 제6차 성배전쟁의 승자가 결정났다.`,
+          text: uiText("finalVictory", `적 ${name}를 쓰러뜨리고, 제6차 성배전쟁의 승자가 결정났다.`, { name }),
           effect: "np_glow",
           speed: "slow",
           delay: 800,
@@ -95,19 +99,19 @@ export default function CombatResult({ result, playerServantId, state, onContinu
   const showResult = narrativeDone || narrativeLines.length === 0;
 
   // 호감도 변화 메시지 — state.lastAffectionNotification에서 직접 사용
+  const lang = i18n.language;
   const affectionMessage = useMemo(() => {
     const notif = state.lastAffectionNotification;
     if (!notif || isDraw) return null;
-    const labels = TIER_LABELS[i18n.language] ?? TIER_LABELS_EN;
+    const labels = TIER_LABELS[lang] ?? TIER_LABELS_EN;
     const tierLabel = labels[notif.tier];
     const deltaStr = notif.delta > 0 ? `+${notif.delta}` : `${notif.delta}`;
     return {
-      text: fixParticles(notif.message),
+      text: fixParticles(localizeTrpgMessage(notif.message, playerServant, lang)),
       delta: `${tierLabel}${deltaStr}`,
       positive: notif.delta >= 0,
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
+  }, [state.lastAffectionNotification, isDraw, playerServant, lang]);
 
   return (
     <div className="text-center">
@@ -135,7 +139,7 @@ export default function CombatResult({ result, playerServantId, state, onContinu
             )}
           </div>
           <p className="text-[10px] mt-1 font-bold" style={{ color: playerColor }}>{resolvedPlayer.name}</p>
-          <p className="text-[9px] text-gray-600">{playerServant.class} ({getServantTotalScore(playerServant)})</p>
+          <p className="text-[9px] text-gray-600">{classLabel(playerServant.class)} ({getServantTotalScore(playerServant)})</p>
         </motion.div>
 
         <motion.div
@@ -145,7 +149,7 @@ export default function CombatResult({ result, playerServantId, state, onContinu
           className="text-lg font-bold text-gray-600"
           style={{ fontFamily: "var(--font-serif)" }}
         >
-          VS
+          {uiText("versus", "VS")}
         </motion.div>
 
         <motion.div
@@ -168,7 +172,7 @@ export default function CombatResult({ result, playerServantId, state, onContinu
             )}
           </div>
           <p className="text-[10px] mt-1 font-bold" style={{ color: enemyColor }}>{resolvedEnemy?.name ?? "???"}</p>
-          <p className="text-[9px] text-gray-600">{enemyServant?.class ?? ""}{enemyServant ? ` (${getServantTotalScore(enemyServant)})` : ""}</p>
+          <p className="text-[9px] text-gray-600">{enemyServant ? classLabel(enemyServant.class) : ""}{enemyServant ? ` (${getServantTotalScore(enemyServant)})` : ""}</p>
         </motion.div>
       </div>
 

@@ -1,3 +1,5 @@
+import * as zh from "./narrativeTemplates.zh-CN";
+
 /**
  * 전투 묘사 템플릿 시스템
  *
@@ -470,6 +472,29 @@ export const INTERVENTION_TEMPLATES = {
     "뒤를 잡혔다 — ! 즉시 반응해야 한다.",
   ],
 };
+
+const baseTemplates = {
+  ENCOUNTER_TEMPLATES,
+  CLASH_TEMPLATES,
+  SKILL_TEMPLATES,
+  NP_TEMPLATES,
+  SPECIAL_ATTACK_TEMPLATES,
+  RESULT_TEMPLATES,
+  DEFEAT_CRISIS_TEMPLATES,
+  ESCAPE_ATTEMPT_TEMPLATES,
+  AREA_EXPLORATION_TEMPLATES,
+  AREA_EXPLORATION_HIDE,
+  AREA_EXPLORATION_GUARD,
+  TERRITORY_CREATION_NARRATION,
+  TERRITORY_CREATION_OVERRIDES,
+  ENCOUNTER_DETAIL_TEMPLATES,
+  COUNTER_SEAL_COMBAT_TEMPLATES,
+  INTERVENTION_TEMPLATES,
+};
+
+export function getNarrativeTemplates(lang: string): typeof baseTemplates {
+  return lang === "zh-CN" ? zh : baseTemplates;
+}
 
 // ─── 유틸리티: 오버라이드 우선 조회 ───
 

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Servant } from "../../data/types";
 import type { TRPGGameState, TileId } from "../../engine/types";
 import { getMovablePositions, getTileNames, getAreaEffect } from "../../engine/map";
-import { getSkillPrefixes } from "../../i18n/skillKeys";
+import { getWarSkillPrefixes } from "../../i18n/skillKeys";
 import { findClassSkillRank } from "../../engine/combat";
 import i18n from "../../i18n";
 
@@ -17,7 +17,7 @@ interface Props {
 export default function MovementSelection({ state, playerServant, onSelect }: Props) {
   const { t } = useTranslation("trpg");
   const tileNames = getTileNames(i18n.language);
-  const prefixes = getSkillPrefixes(i18n.language) ;
+  const prefixes = getWarSkillPrefixes();
 
   const playerMaster = state.masters.find(m => m.isPlayer);
   const currentPos = playerMaster?.position ?? "bridge";

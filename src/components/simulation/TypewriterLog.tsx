@@ -23,7 +23,6 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
   const [lineIdx, setLineIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
   const [phase, setPhase] = useState<"delay" | "typing" | "done">("delay");
-  const [finishedLines, setFinishedLines] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -39,7 +38,6 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
     }
     if (phase === "typing") {
       // 현재 라인 즉시 완성 → 다음 라인으로
-      setFinishedLines(prev => [...prev, currentLine.text]);
       setCharIdx(0);
       setPhase("delay");
       setLineIdx(prev => prev + 1);
@@ -59,7 +57,6 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
 
     if (charIdx >= currentLine.text.length) {
       // 라인 완료 → 다음으로
-      setFinishedLines(prev => [...prev, currentLine.text]);
       setCharIdx(0);
       setPhase("delay");
       setLineIdx(prev => prev + 1);
@@ -82,7 +79,7 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
   // 자동 스크롤
   useEffect(() => {
     containerRef.current?.scrollTo({ top: containerRef.current.scrollHeight, behavior: "smooth" });
-  }, [finishedLines.length, charIdx]);
+  }, [lineIdx, charIdx]);
 
   const displayedText = currentLine ? currentLine.text.slice(0, charIdx) : "";
 
@@ -94,19 +91,16 @@ export default function TypewriterLog({ lines, onComplete }: Props) {
       style={{ background: "rgba(0,0,0,0.25)" }}
     >
       {/* 완료된 라인들 */}
-      {finishedLines.map((text, i) => {
-        const line = lines[i];
-        return (
-          <motion.p
-            key={`done-${i}`}
-            initial={{ opacity: 0.7 }}
-            animate={{ opacity: 1 }}
-            className={`text-sm leading-relaxed ${line ? EFFECT_CLASSES[line.effect] : "text-gray-300"}`}
-          >
-            {text}
-          </motion.p>
-        );
-      })}
+      {lines.slice(0, lineIdx).map((line, i) => (
+        <motion.p
+          key={`done-${i}`}
+          initial={{ opacity: 0.7 }}
+          animate={{ opacity: 1 }}
+          className={`text-sm leading-relaxed ${EFFECT_CLASSES[line.effect]}`}
+        >
+          {line.text}
+        </motion.p>
+      ))}
 
       {/* 현재 타이핑 중인 라인 */}
       {currentLine && phase === "typing" && displayedText && (

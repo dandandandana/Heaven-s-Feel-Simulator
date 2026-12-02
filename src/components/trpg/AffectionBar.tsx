@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { getTier, TIER_COLORS, TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA } from "../../engine/affection";
+import { getTier, TIER_COLORS, TIER_LABELS_KO, TIER_LABELS_EN, TIER_LABELS_JA, TIER_LABELS_ZH } from "../../engine/affection";
 import type { AffectionTier } from "../../engine/affection";
 
 interface Props {
@@ -12,6 +12,7 @@ const TIER_LABELS: Record<string, Record<AffectionTier, string>> = {
   ko: TIER_LABELS_KO,
   en: TIER_LABELS_EN,
   ja: TIER_LABELS_JA,
+  "zh-CN": TIER_LABELS_ZH,
 };
 
 export default function AffectionBar({ affection, compact = false }: Props) {

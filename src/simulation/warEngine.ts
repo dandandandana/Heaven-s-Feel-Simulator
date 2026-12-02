@@ -1,8 +1,7 @@
 // ─── Facade: engine/ 모듈을 호출하되 기존 export 시그니처 100% 유지 ───
 
 import type { Servant } from "../data/types";
-import { getSkillPrefixes } from "../i18n/skillKeys";
-import i18n from "../i18n";
+import { getWarSkillPrefixes } from "../i18n/skillKeys";
 import type { SkillPrefixes } from "../engine/types";
 import { resolveCombat as engineResolveCombat } from "../engine/combat";
 import { rollIntent as engineRollIntent } from "../engine/intent";
@@ -36,8 +35,7 @@ export interface WarSimulationResult { rounds: RoundResult[]; winner: Servant | 
 // ─── Internal helpers (delegate to engine) ───
 
 function getPrefixes(): SkillPrefixes {
-  const lang = i18n.language;
-  return getSkillPrefixes(lang);
+  return getWarSkillPrefixes();
 }
 
 function rollIntent(servant: Servant, day: number): Intent {

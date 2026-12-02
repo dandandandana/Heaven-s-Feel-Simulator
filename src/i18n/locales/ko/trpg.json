@@ -5,6 +5,12 @@
     "seals": "영주 잔여: {{count}}획",
     "position": "현재 위치: {{tile}}"
   },
+  "skill": {
+    "atkBoost": "{{name}}의 {{skill}} 발동! 공격력이 상승했다.",
+    "defBoost": "{{name}}의 {{skill}} 발동! 방어력이 상승했다.",
+    "charm": "{{name}}의 {{skill}}에 상대가 매혹되었다.",
+    "survival": "{{name}}은(는) {{skill}}로 치명적인 일격을 버텼다."
+  },
   "intent": {
     "title": "행동 선택",
     "hunt": "사냥",
@@ -139,6 +145,7 @@
     "continue": "다음 밤으로 →"
   },
   "gameOver": {
+    "title": "성배전쟁 종료",
     "victory": "성배전쟁 승리!",
     "defeat": "패배...",
     "winnerMessage": "{{name}}(이)가 {{days}}일 만에 성배를 획득했습니다",

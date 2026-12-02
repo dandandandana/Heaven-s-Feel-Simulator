@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { uiText } from "../../i18n/uiText";
 import type { TileId, AreaEffect } from "../../engine/types";
 
 export interface OccupantInfo {
@@ -35,12 +36,21 @@ export default function MapTile({ name, effect, isPlayerHere, playerImageUrl, oc
   return (
     <div
       className={`rounded-lg p-2 text-center transition-all ${onClick ? "cursor-pointer hover:brightness-125" : ""}`}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? name : undefined}
       style={{
         background: bgColor,
         border: `1px solid ${borderColor}`,
         minHeight: 70,
       }}
       onClick={onClick}
+      onKeyDown={onClick ? (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      } : undefined}
     >
       <p className="text-xs font-bold mb-1" style={{ color: EFFECT_COLORS[effect.type] ?? "#888" }}>
         {name}
@@ -56,10 +66,10 @@ export default function MapTile({ name, effect, isPlayerHere, playerImageUrl, oc
           >
             {playerImageUrl ? (
               <div className="w-5 h-5 rounded-full overflow-hidden border border-gold" style={{ boxShadow: "0 0 6px rgba(255,215,0,0.4)" }}>
-                <img src={playerImageUrl} alt="YOU" className="w-full h-full object-cover" />
+                <img src={playerImageUrl} alt={uiText("mapPlayer", "YOU")} className="w-full h-full object-cover" />
               </div>
             ) : (
-              <span className="text-[10px] px-1 rounded bg-gold/20 text-gold font-bold">YOU</span>
+              <span className="text-[10px] px-1 rounded bg-gold/20 text-gold font-bold">{uiText("mapPlayer", "YOU")}</span>
             )}
           </motion.div>
         )}

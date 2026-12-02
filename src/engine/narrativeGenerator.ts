@@ -4,18 +4,10 @@ import type { NarrativeLine, NarrativeEffect } from "./narrativeFormatter";
 import { getVocab } from "../data/classVocabulary";
 import type { TileId, Intent } from "./types";
 import { findClassSkillRank } from "./combat";
-import { getSkillPrefixes } from "../i18n/skillKeys";
+import { getWarSkillPrefixes } from "../i18n/skillKeys";
 import i18n from "../i18n";
-import {
-  ENCOUNTER_TEMPLATES, CLASH_TEMPLATES, SKILL_TEMPLATES,
-  SPECIAL_ATTACK_TEMPLATES, RESULT_TEMPLATES,
-  DEFEAT_CRISIS_TEMPLATES, ESCAPE_ATTEMPT_TEMPLATES,
-  COUNTER_SEAL_COMBAT_TEMPLATES,
-  AREA_EXPLORATION_TEMPLATES, AREA_EXPLORATION_HIDE, AREA_EXPLORATION_GUARD,
-  TERRITORY_CREATION_NARRATION, TERRITORY_CREATION_OVERRIDES,
-  ENCOUNTER_DETAIL_TEMPLATES,
-  pickTemplate,
-} from "../data/narrativeTemplates";
+import { getNarrativeTemplates, pickTemplate } from "../data/narrativeTemplates";
+import { displayServant, localizeSkillEffectParams } from "./displayText";
 import { fixParticles } from "../utils/josa";
 import { getAffinityDialogue } from "../data/affinityDialogues";
 import { pickDialogue } from "../data/servantDialogues";
@@ -79,16 +71,19 @@ function generateSkillActivationLine(
   if (!skills || skills.length === 0) return null;
 
   // 랜덤 스킬 선택
-  const skill = skills[Math.floor(Math.random() * skills.length)];
+  const index = Math.floor(Math.random() * skills.length);
+  const skill = skills[index];
   const category = classifySkillByName(skill.name);
+  const { SKILL_TEMPLATES } = getNarrativeTemplates(i18n.language);
   const pool = SKILL_TEMPLATES.default[category] as string[] | undefined;
   if (!pool || pool.length === 0) return null;
 
   const template = pool[Math.floor(Math.random() * pool.length)];
+  const display = displayServant(servant);
   const text = fillTemplate(template, {
-    A: servant.name,
-    B: servant.name,
-    "스킬명": skill.name,
+    A: display.name,
+    B: display.name,
+    "스킬명": display.personalSkills[index]?.name ?? skill.name,
     "무기": vocab.weapon,
     "동사": vocab.verb,
   });
@@ -109,26 +104,33 @@ function fillTemplate(template: string, vars: Record<string, string>): string {
   for (const [key, value] of Object.entries(vars)) {
     result = result.replace(new RegExp(`\\{${key}\\}`, "g"), value);
   }
-  return fixParticles(result);
+  return i18n.language === "zh-CN" ? result : fixParticles(result);
+}
+
+function dialogueText(name: string, line: string): string {
+  return i18n.language === "zh-CN" ? `${name}：「${line}」` : `${name}: "${line}"`;
 }
 
 // ─── 메인 생성기 ───
 
 export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] {
   const { servantA, servantB, combatResult, intentMatchup } = ctx;
+  const { ENCOUNTER_TEMPLATES, CLASH_TEMPLATES, RESULT_TEMPLATES } = getNarrativeTemplates(i18n.language);
   const lines: NarrativeLine[] = [];
-  const vocabA = getVocab(servantA.class);
-  const vocabB = getVocab(servantB.class);
+  const vocabA = getVocab(servantA.class, i18n.language);
+  const vocabB = getVocab(servantB.class, i18n.language);
+  const displayA = displayServant(servantA);
+  const displayB = displayServant(servantB);
   const powerGap = classifyPowerGap(combatResult.winProbabilityA);
 
   const vars = {
-    A: servantA.name,
-    B: servantB.name,
+    A: displayA.name,
+    B: displayB.name,
     "무기": vocabA.weapon,
     "동사": vocabA.verb,
     "무기B": vocabB.weapon,
-    "보구명": servantA.noblePhantasm?.name ?? "",
-    "보구명B": servantB.noblePhantasm?.name ?? "",
+    "보구명": displayA.noblePhantasm?.name ?? "",
+    "보구명B": displayB.noblePhantasm?.name ?? "",
   };
 
   // 1. 조우
@@ -146,20 +148,20 @@ export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] 
   if (affinity?.clash) {
     const clashA = affinity.clash[servantA.id];
     if (clashA && clashA.length > 0) {
-      lines.push(makeLine(`${servantA.name}: "${pick(clashA)}"`, "servant_dialogue", "normal", 500));
+      lines.push(makeLine(dialogueText(displayA.name, pick(clashA)), "servant_dialogue", "normal", 500));
     }
     const clashB = affinity.clash[servantB.id];
     if (clashB && clashB.length > 0) {
-      lines.push(makeLine(`${servantB.name}: "${pick(clashB)}"`, "servant_dialogue", "normal", 500));
+      lines.push(makeLine(dialogueText(displayB.name, pick(clashB)), "servant_dialogue", "normal", 500));
     }
   } else {
     const battleStartA = pickDialogue(servantA.id, "battleStart");
     if (battleStartA) {
-      lines.push(makeLine(`${servantA.name}: "${battleStartA}"`, "servant_dialogue", "normal", 500));
+      lines.push(makeLine(dialogueText(displayA.name, battleStartA), "servant_dialogue", "normal", 500));
     }
     const battleStartB = pickDialogue(servantB.id, "battleStart");
     if (battleStartB) {
-      lines.push(makeLine(`${servantB.name}: "${battleStartB}"`, "servant_dialogue", "normal", 500));
+      lines.push(makeLine(dialogueText(displayB.name, battleStartB), "servant_dialogue", "normal", 500));
     }
   }
 
@@ -202,6 +204,8 @@ export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] 
       600,
     ));
   } else if (combatResult.winner && combatResult.loser) {
+    const winnerName = displayServant(combatResult.winner).name;
+    const loserName = displayServant(combatResult.loser).name;
     const isClose = Math.abs(combatResult.winProbabilityA - 0.5) < 0.15;
     // 플레이어가 servantA이고 패배한 경우 close_loss 시점 사용
     const playerLost = ctx.playerIsA !== false && combatResult.loser.id === servantA.id;
@@ -216,10 +220,10 @@ export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] 
     let resultVars: Record<string, string>;
     if (isClose && playerLost) {
       // close_loss 템플릿: 패배자(플레이어) 시점 — A=패배자, B=승리자
-      resultVars = { ...vars, A: combatResult.loser.name, B: combatResult.winner.name };
+      resultVars = { ...vars, A: loserName, B: winnerName };
     } else {
       // decisive / close 템플릿: 중립 시점 — A=승리자, B=패배자
-      resultVars = { ...vars, A: combatResult.winner.name, B: combatResult.loser.name };
+      resultVars = { ...vars, A: winnerName, B: loserName };
     }
     lines.push(makeLine(
       fillTemplate(pick(resultPool), resultVars),
@@ -233,7 +237,7 @@ export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] 
       const victoryLine = pickDialogue(combatResult.winner.id, "victory");
       if (victoryLine) {
         lines.push(makeLine(
-          `${combatResult.winner.name}: "${victoryLine}"`,
+          dialogueText(winnerName, victoryLine),
           "servant_dialogue",
           "normal",
           600,
@@ -242,7 +246,7 @@ export function generateBattleNarrative(ctx: NarrativeContext): NarrativeLine[] 
       const defeatLine = pickDialogue(combatResult.loser.id, "defeat");
       if (defeatLine) {
         lines.push(makeLine(
-          `${combatResult.loser.name}: "${defeatLine}"`,
+          dialogueText(loserName, defeatLine),
           "servant_dialogue",
           "normal",
           500,
@@ -260,7 +264,8 @@ export function generateDefeatCrisisNarrative(
   playerServant: Servant,
   enemyServant: Servant,
 ): NarrativeLine[] {
-  const vars = { A: playerServant.name, B: enemyServant.name };
+  const { DEFEAT_CRISIS_TEMPLATES } = getNarrativeTemplates(i18n.language);
+  const vars = { A: displayServant(playerServant).name, B: displayServant(enemyServant).name };
   return [
     makeLine(fillTemplate(pick(DEFEAT_CRISIS_TEMPLATES.phase1), vars), "normal", "normal", 500),
     makeLine(fillTemplate(pick(DEFEAT_CRISIS_TEMPLATES.phase2), vars), "critical", "normal", 600),
@@ -274,7 +279,8 @@ export function generateCounterSealNarrative(
   playerServant: Servant,
   enemyServant: Servant,
 ): NarrativeLine[] {
-  const vars = { A: playerServant.name, B: enemyServant.name };
+  const { COUNTER_SEAL_COMBAT_TEMPLATES } = getNarrativeTemplates(i18n.language);
+  const vars = { A: displayServant(playerServant).name, B: displayServant(enemyServant).name };
   return [
     makeLine(fillTemplate(pick(COUNTER_SEAL_COMBAT_TEMPLATES.phase1), vars), "normal", "normal", 500),
     makeLine(fillTemplate(pick(COUNTER_SEAL_COMBAT_TEMPLATES.phase2), vars), "critical", "normal", 400),
@@ -289,7 +295,8 @@ export function generateEscapeNarrative(
   outcome: "try" | "success" | "fail" | "refused" | "forcedDefeat" | "success_seal",
   escapeChance?: number,
 ): NarrativeLine[] {
-  const vars = { A: playerServant.name, B: enemyServant.name };
+  const { ESCAPE_ATTEMPT_TEMPLATES } = getNarrativeTemplates(i18n.language);
+  const vars = { A: displayServant(playerServant).name, B: displayServant(enemyServant).name };
 
   if (outcome === "success" && escapeChance != null) {
     // 확률에 따른 다른 성공 메시지
@@ -333,10 +340,14 @@ export function generateEncounterNarrative(
     territoryServant?: Servant | null;
   },
 ): NarrativeLine[] {
+  const { ENCOUNTER_TEMPLATES, ENCOUNTER_DETAIL_TEMPLATES, AREA_EXPLORATION_TEMPLATES,
+    AREA_EXPLORATION_HIDE, AREA_EXPLORATION_GUARD, TERRITORY_CREATION_NARRATION,
+    TERRITORY_CREATION_OVERRIDES } = getNarrativeTemplates(i18n.language);
+  const zh = i18n.language === "zh-CN";
   const lines: NarrativeLine[] = [];
   const vars = {
-    A: playerServant.name,
-    B: enemyServant.name,
+    A: displayServant(playerServant).name,
+    B: displayServant(enemyServant).name,
     tile,
   };
   const tileId = options?.tileId;
@@ -346,14 +357,14 @@ export function generateEncounterNarrative(
   if (tileId) {
     let areaPool: string[];
     if (playerIntent === "hide") {
-      areaPool = AREA_EXPLORATION_HIDE[tileId] ?? [`숨어서 기척을 지우고 있다.`];
+      areaPool = AREA_EXPLORATION_HIDE[tileId] ?? [zh ? "藏起身形，隐去气息。" : "숨어서 기척을 지우고 있다."];
     } else if (playerIntent === "guard") {
-      areaPool = AREA_EXPLORATION_GUARD[tileId] ?? [`주위를 경계하고 있다.`];
+      areaPool = AREA_EXPLORATION_GUARD[tileId] ?? [zh ? "保持戒备，留意四周。" : "주위를 경계하고 있다."];
     } else {
-      areaPool = AREA_EXPLORATION_TEMPLATES[tileId] ?? [`주위를 탐색하고 있다.`];
+      areaPool = AREA_EXPLORATION_TEMPLATES[tileId] ?? [zh ? "正在搜查周围。" : "주위를 탐색하고 있다."];
     }
     lines.push(makeLine(
-      fixParticles(pick(areaPool)),
+      fillTemplate(pick(areaPool), {}),
       "normal",
       "normal",
       400,
@@ -363,17 +374,17 @@ export function generateEncounterNarrative(
   // 2. 진지작성 묘사 (해당 타일이 ryuudou이거나 진지 보유 시)
   if (options?.territoryServant) {
     const ts = options.territoryServant;
-    const prefixes = getSkillPrefixes(i18n.language);
+    const prefixes = getWarSkillPrefixes();
     const tc = findClassSkillRank(ts, prefixes.territoryCreation);
     if (tc) {
       // 오버라이드 체크
       const overrideText = TERRITORY_CREATION_OVERRIDES[ts.id];
       if (overrideText) {
-        lines.push(makeLine(fixParticles(overrideText), "normal", "normal", 400));
+        lines.push(makeLine(fillTemplate(overrideText, {}), "normal", "normal", 400));
       } else {
         const rankCategory = tc.score >= 9 ? "ex" : tc.score >= 7 ? "high" : tc.score >= 5 ? "mid" : "low";
         const pool = TERRITORY_CREATION_NARRATION[rankCategory] ?? TERRITORY_CREATION_NARRATION.mid;
-        const text = fillTemplate(pick(pool), { A: ts.name, rank: tc.rank });
+        const text = fillTemplate(pick(pool), { A: displayServant(ts).name, rank: tc.rank });
         lines.push(makeLine(text, "normal", "normal", 400));
       }
     }
@@ -402,7 +413,7 @@ export function generateEncounterNarrative(
 
   // fallback — 아무 라인도 생성되지 않았으면 기존 템플릿 사용
   if (lines.length === 0) {
-    const vocabA = getVocab(playerServant.class);
+    const vocabA = getVocab(playerServant.class, i18n.language);
     const fallbackVars = { ...vars, "무기": vocabA.weapon, "동사": vocabA.verb };
     const pool = ENCOUNTER_TEMPLATES.default[intentMatchup] ?? ENCOUNTER_TEMPLATES.default.hunt_hunt;
     const text = fillTemplate(pickTemplate(pool, ENCOUNTER_TEMPLATES.overrides, playerServant.id), fallbackVars);
@@ -421,7 +432,7 @@ export function generateEncounterNarrative(
     const playerLines = affinity.encounter[playerServant.id];
     if (playerLines && playerLines.length > 0) {
       lines.push(makeLine(
-        `${playerServant.name}: "${pick(playerLines)}"`,
+        dialogueText(vars.A, pick(playerLines)),
         "servant_dialogue",
         "normal",
         600,
@@ -431,7 +442,7 @@ export function generateEncounterNarrative(
     const enemyLines = affinity.encounter[enemyServant.id];
     if (enemyLines && enemyLines.length > 0) {
       lines.push(makeLine(
-        `${enemyServant.name}: "${pick(enemyLines)}"`,
+        dialogueText(vars.B, pick(enemyLines)),
         "servant_dialogue",
         "normal",
         600,
@@ -451,23 +462,28 @@ export function generateEncounterNarrative(
 function formatSkillNarrative(
   effect: SkillEffect,
   servantA: Servant,
-  _servantB: Servant,
+  servantB: Servant,
   vocabA: ReturnType<typeof getVocab>,
 ): NarrativeLine[] {
-  const { key, params } = effect;
+  const { key } = effect;
+  const zh = i18n.language === "zh-CN";
+  const { SKILL_TEMPLATES, SPECIAL_ATTACK_TEMPLATES } = getNarrativeTemplates(i18n.language);
+  const params = localizeSkillEffectParams(effect, id => [servantA, servantB].find(servant => servant.id === id));
 
   // NP 관련 — 진명 해방 연출 (다중 라인: 예고 → NP명 → ruby)
   if (key.includes("npFullPower") || key.includes("npDeploy")) {
     // params.name이 실제 NP 발동 서번트, servantB와 비교해 올바른 ruby 선택
-    const caster = params.name === _servantB.name ? _servantB : servantA;
-    const npName = params.np ?? caster.noblePhantasm?.name ?? "";
-    const npRuby = caster.noblePhantasm?.ruby ?? "";
-    const casterName = params.name ?? servantA.name;
+    const caster = effect.params.name === servantB.name ? servantB : servantA;
+    const displayCaster = displayServant(caster);
+    const npName = params.np ?? displayCaster.noblePhantasm?.name ?? "";
+    const npRuby = displayCaster.noblePhantasm?.ruby ?? "";
+    const casterName = params.name ?? displayServant(servantA).name;
     const lines: NarrativeLine[] = [];
 
     // 예고 라인 — 영주로 보구 사용
     lines.push(makeLine(
-      fixParticles(`${casterName}이(가) 영주로써 보구 '${npName}'를 사용한다!`),
+      zh ? `${casterName}借助令咒解放了宝具「${npName}」！`
+        : fixParticles(`${casterName}이(가) 영주로써 보구 '${npName}'를 사용한다!`),
       "np_glow",
       "slow",
       600,
@@ -477,7 +493,7 @@ function formatSkillNarrative(
     const npChant = pickDialogue(caster.id, "npChant");
     if (npChant) {
       lines.push(makeLine(
-        `${casterName}: "${npChant}"`,
+        dialogueText(casterName, npChant),
         "servant_dialogue",
         "slow",
         800,
@@ -507,7 +523,7 @@ function formatSkillNarrative(
 
   // 특공 — 변수 매핑 수정 (npName → 보구명, defender → B, traits → 특성)
   if (key.includes("specialAttack") || key.includes("trpg:specialAttack")) {
-    const traitKey = params.traits?.split(",")[0]?.trim();
+    const traitKey = effect.params.traits?.split(",")[0]?.trim();
     let template: string;
     if (traitKey && SPECIAL_ATTACK_TEMPLATES.specific[traitKey]) {
       template = pick(SPECIAL_ATTACK_TEMPLATES.specific[traitKey]);
@@ -528,7 +544,8 @@ function formatSkillNarrative(
   // 영주 부스트
   if (key.includes("sealBoost")) {
     return [makeLine(
-      fixParticles(`${params.name}의 마스터가 영주를 사용한다! 전투력이 상승!`),
+      zh ? `${params.name}的御主使用了令咒！战斗力提升！`
+        : fixParticles(`${params.name}의 마스터가 영주를 사용한다! 전투력이 상승!`),
       "np_glow",
       "normal",
       400,
@@ -538,7 +555,8 @@ function formatSkillNarrative(
   // 기습
   if (key === "ambushSuccess") {
     return [makeLine(
-      fixParticles(`${params.name}의 기습이 성공했다! (은신 ${params.rank})`),
+      zh ? `${params.name}的奇袭成功了！（气息遮断 ${params.rank}）`
+        : fixParticles(`${params.name}의 기습이 성공했다! (은신 ${params.rank})`),
       "stealth_fade",
       "normal",
       300,
@@ -547,7 +565,7 @@ function formatSkillNarrative(
 
   if (key === "ambushFail") {
     return [makeLine(
-      fixParticles(`${params.name}의 기습이 간파되었다.`),
+      zh ? `${params.name}的奇袭被看穿了。` : fixParticles(`${params.name}의 기습이 간파되었다.`),
       "normal",
       "normal",
       300,
@@ -557,13 +575,15 @@ function formatSkillNarrative(
   // 대마력
   if (key.includes("antiMagic")) {
     const pool = SKILL_TEMPLATES.default.anti_magic;
-    return [makeLine(fillTemplate(pick(pool), { ...params, A: params.name ?? "" }), "normal", "normal", 300)];
+    const name = params.name ?? (zh ? params.knight : "") ?? "";
+    return [makeLine(fillTemplate(pick(pool), { ...params, A: name }), "normal", "normal", 300)];
   }
 
   // 은신 발각 페널티
   if (key.includes("detectedPenalty")) {
     return [makeLine(
-      fixParticles(`${params.name}이(가) 은신 발각 페널티를 받았다.`),
+      zh ? `${params.name}因隐匿被识破而受到惩罚。`
+        : fixParticles(`${params.name}이(가) 은신 발각 페널티를 받았다.`),
       "normal",
       "normal",
       200,
@@ -574,7 +594,7 @@ function formatSkillNarrative(
   if (key.includes("territory")) {
     const pool = SKILL_TEMPLATES.default.territory;
     return [makeLine(
-      fillTemplate(pick(pool), { A: params.name ?? "", "스킬명": "진지작성" }),
+      fillTemplate(pick(pool), { A: params.name ?? "", "스킬명": zh ? "阵地建造" : "진지작성" }),
       "normal",
       "normal",
       300,
@@ -628,7 +648,7 @@ function formatSkillNarrative(
   // fallback
   if (params.name) {
     return [makeLine(
-      fixParticles(`${params.name}의 스킬이 발동했다.`),
+      zh ? `${params.name}发动了技能。` : fixParticles(`${params.name}의 스킬이 발동했다.`),
       "normal",
       "normal",
       200,
